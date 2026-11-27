@@ -32,9 +32,6 @@ export class HeaderComponent implements AfterViewInit {
   /** Affiche « (en édition) » à côté du libellé tant que la section n'est pas publiée. */
   readonly appelsOffreEnabled = environment.appelsOffreEnabled;
 
-  /** Affiche « (en édition) » à côté du libellé tant que la section n'est pas publiée. */
-  readonly appelsOffreEnabled = environment.appelsOffreEnabled;
-
   bannerImages: string[] = [
     'assets/pub/1.png',
     'assets/pub/2.png',
