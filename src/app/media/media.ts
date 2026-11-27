@@ -1,4 +1,4 @@
-import { Component, OnInit } from '@angular/core';
+import { ChangeDetectionStrategy, ChangeDetectorRef, Component, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { DomSanitizer, SafeResourceUrl } from '@angular/platform-browser';
 import { environment } from '../../environments/environment';
@@ -10,6 +10,7 @@ import { ActualitesService } from '../services/actualites.service';
 import { FacebookService, FacebookPost } from '../services/facebook.service';
 
 @Component({
+  changeDetection: ChangeDetectionStrategy.OnPush,
   selector: 'app-media',
   standalone: true,
   imports: [CommonModule],
@@ -29,6 +30,7 @@ export class MediaComponent implements OnInit {
 
   selectedVideo: any = null;
   selectedActualite: any = null; // MODAL ACTUALITE
+  lightboxIndex: number | null = null; // index dans selectedActualite.gallery
 
   newsletters: any[] = [];
   videos: any[] = [];
@@ -51,7 +53,8 @@ export class MediaComponent implements OnInit {
     private videosService: VideosService,
     private testimonialsService: TestimonialsService,
     private actualitesService: ActualitesService,
-    private facebookService: FacebookService
+    private facebookService: FacebookService,
+    private cdr: ChangeDetectorRef
   ) {}
 
   ngOnInit(): void {
@@ -72,10 +75,12 @@ export class MediaComponent implements OnInit {
       next: (res) => {
         this.fbPosts = res.posts || [];
         this.isLoadingFbPosts = false;
+        this.cdr.markForCheck();
       },
       error: () => {
         this.fbPosts = [];
         this.isLoadingFbPosts = false;
+        this.cdr.markForCheck();
       }
     });
   }
@@ -144,11 +149,13 @@ export class MediaComponent implements OnInit {
         });
 
         this.isLoadingNewsletters = false;
+        this.cdr.markForCheck();
       },
 
       error: () => {
         this.newslettersError = 'Impossible de charger les newsletters.';
         this.isLoadingNewsletters = false;
+        this.cdr.markForCheck();
       }
     });
   }
@@ -184,11 +191,13 @@ export class MediaComponent implements OnInit {
         }));
 
         this.isLoadingVideos = false;
+        this.cdr.markForCheck();
       },
 
       error: () => {
         this.videosError = 'Impossible de charger les vidéos.';
         this.isLoadingVideos = false;
+        this.cdr.markForCheck();
       }
     });
   }
@@ -207,10 +216,12 @@ export class MediaComponent implements OnInit {
       embed_url: embedUrl,
       video_url: video.video_url
     };
+    this.cdr.markForCheck();
   }
 
   closeModal(): void {
     this.selectedVideo = null;
+    this.cdr.markForCheck();
   }
 
   // =====================================================
@@ -247,11 +258,13 @@ export class MediaComponent implements OnInit {
         });
 
         this.isLoadingTestimonials = false;
+        this.cdr.markForCheck();
       },
 
       error: () => {
         this.testimonialsError = 'Impossible de charger les témoignages.';
         this.isLoadingTestimonials = false;
+        this.cdr.markForCheck();
       }
     });
   }
@@ -276,6 +289,16 @@ export class MediaComponent implements OnInit {
             item.photo ||
             item.cover;
 
+          // Galerie façon Facebook (plusieurs images/vidéos). Si absente (anciennes
+          // actualités créées avant cette fonctionnalité), on reconstitue une
+          // galerie à partir de l'unique vidéo historique (video_url / video).
+          const rawMedia: { type: string; url: string; source?: string }[] = Array.isArray(item.media) ? item.media : [];
+          let gallery = rawMedia.map((m) => this.buildGalleryItem(m));
+          if (gallery.length === 0) {
+            if (item.video_url) gallery.push(this.buildGalleryItem({ type: 'video', url: item.video_url, source: 'youtube' }));
+            if (item.video) gallery.push(this.buildGalleryItem({ type: 'video', url: item.video, source: 'upload' }));
+          }
+
           return {
             ...item,
 
@@ -285,18 +308,58 @@ export class MediaComponent implements OnInit {
 
             image_url: image
               ? this.media(image)
-              : 'assets/studio.webp'
+              : 'assets/studio.webp',
+
+            gallery,
+            hasVideo: gallery.some((g) => g.type === 'video')
           };
         });
 
         this.isLoadingActualites = false;
+        this.cdr.markForCheck();
       },
 
       error: () => {
         this.actualitesError = 'Impossible de charger les actualités.';
         this.isLoadingActualites = false;
+        this.cdr.markForCheck();
       }
     });
+  }
+
+  // Extrait l'ID vidéo d'un lien YouTube (watch?v=, youtu.be/, embed/, shorts/)
+  // pour reconstruire une URL /embed/ valide en iframe — YouTube refuse
+  // d'intégrer ses pages "watch" directement (X-Frame-Options).
+  private extractYoutubeId(url: string): string | null {
+    const match = url.match(/(?:youtube\.com\/(?:watch\?v=|embed\/|shorts\/)|youtu\.be\/)([\w-]{6,})/);
+    return match ? match[1] : null;
+  }
+
+  // Normalise un item de galerie (venant de l'API) en objet prêt à afficher :
+  // vignette (thumbUrl), lecture (displayUrl ou embedUrl selon le type/source).
+  private buildGalleryItem(m: { type: string; url: string; source?: string }): any {
+    if (m.type === 'image') {
+      const url = this.media(m.url);
+      return { type: 'image', thumbUrl: url, displayUrl: url };
+    }
+
+    if (m.source === 'youtube') {
+      const id = this.extractYoutubeId(m.url);
+      return {
+        type: 'video',
+        source: 'youtube',
+        thumbUrl: id ? `https://img.youtube.com/vi/${id}/hqdefault.jpg` : 'assets/studio.webp',
+        embedUrl: id ? this.sanitizer.bypassSecurityTrustResourceUrl(`https://www.youtube.com/embed/${id}`) : null
+      };
+    }
+
+    const url = this.media(m.url);
+    return { type: 'video', source: 'upload', thumbUrl: null, displayUrl: url };
+  }
+
+  // Limité à 6 vignettes dans la modale (façon Facebook, "+N" sur la dernière).
+  get visibleGalleryItems(): any[] {
+    return (this.selectedActualite?.gallery || []).slice(0, 6);
   }
 
   // =====================================================
@@ -305,9 +368,44 @@ export class MediaComponent implements OnInit {
 
   openActualite(actualite: any): void {
     this.selectedActualite = actualite;
+    this.lightboxIndex = null;
+    this.cdr.markForCheck();
   }
 
-closeActualite(): void {
-  this.selectedActualite = null;
-}
+  closeActualite(): void {
+    this.selectedActualite = null;
+    this.lightboxIndex = null;
+    this.cdr.markForCheck();
+  }
+
+  // =====================================================
+  // LIGHTBOX GALERIE (façon Facebook)
+  // =====================================================
+
+  openLightbox(index: number): void {
+    this.lightboxIndex = index;
+    this.cdr.markForCheck();
+  }
+
+  closeLightbox(event?: Event): void {
+    event?.stopPropagation();
+    this.lightboxIndex = null;
+    this.cdr.markForCheck();
+  }
+
+  nextLightboxItem(event?: Event): void {
+    event?.stopPropagation();
+    const gallery = this.selectedActualite?.gallery || [];
+    if (this.lightboxIndex === null || gallery.length === 0) return;
+    this.lightboxIndex = (this.lightboxIndex + 1) % gallery.length;
+    this.cdr.markForCheck();
+  }
+
+  prevLightboxItem(event?: Event): void {
+    event?.stopPropagation();
+    const gallery = this.selectedActualite?.gallery || [];
+    if (this.lightboxIndex === null || gallery.length === 0) return;
+    this.lightboxIndex = (this.lightboxIndex - 1 + gallery.length) % gallery.length;
+    this.cdr.markForCheck();
+  }
 }
