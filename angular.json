@@ -29,7 +29,10 @@
   "node_modules/leaflet/dist/leaflet.css",
   "node_modules/leaflet-routing-machine/dist/leaflet-routing-machine.css"
 ],
-"outputPath": "dist/pj2",
+"outputPath": {
+  "base": "dist/pj2",
+  "media": "media-assets"
+},
 "prerender": false
 
           },
