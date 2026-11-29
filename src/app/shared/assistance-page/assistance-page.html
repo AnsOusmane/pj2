@@ -1,0 +1,210 @@
+@let p = program();
+
+<div class="bg-gradient-to-b from-green-50/70 via-white to-white pb-16 sm:pb-20">
+
+  <!-- ===================================================== -->
+  <!-- HERO -->
+  <!-- ===================================================== -->
+  <header class="relative overflow-hidden bg-gradient-to-br from-green-800 via-green-700 to-emerald-600 text-white">
+    <div class="hero-pattern absolute inset-0" aria-hidden="true"></div>
+    <div class="absolute -top-24 -right-24 w-80 h-80 rounded-full bg-emerald-400/30 blur-3xl" aria-hidden="true"></div>
+    <div class="absolute -bottom-32 -left-20 w-96 h-96 rounded-full bg-green-950/30 blur-3xl" aria-hidden="true"></div>
+
+    <div class="relative max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 pt-6 sm:pt-8 pb-20 sm:pb-24">
+
+      <!-- Fil d'Ariane -->
+      <nav aria-label="Fil d'Ariane" class="text-xs sm:text-sm text-green-100/80">
+        <ol class="flex flex-wrap items-center gap-1.5">
+          <li><a routerLink="/" class="hover:text-white transition">Accueil</a></li>
+          <li aria-hidden="true">
+            <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" [attr.d]="chevron" /></svg>
+          </li>
+          <li>Assistance médicale</li>
+          <li aria-hidden="true">
+            <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" [attr.d]="chevron" /></svg>
+          </li>
+          <li class="font-semibold text-white" aria-current="page">{{ p.title }}{{ p.highlight ? ' ' + p.highlight : '' }}</li>
+        </ol>
+      </nav>
+
+      <div class="mt-8 sm:mt-10 grid lg:grid-cols-[1fr_auto] gap-10 items-center">
+        <div class="reveal">
+          <span class="inline-flex items-center gap-2 rounded-full bg-white/10 ring-1 ring-white/25 px-3 py-1 text-xs font-semibold uppercase tracking-wider text-green-50">
+            <span class="w-1.5 h-1.5 rounded-full bg-green-300"></span>
+            Assistance médicale
+          </span>
+
+          <h1 class="mt-4 text-3xl sm:text-4xl lg:text-5xl font-extrabold tracking-tight leading-[1.1]">
+            {{ p.title }}
+            @if (p.highlight) {
+              <span class="text-green-200">{{ p.highlight }}</span>
+            }
+          </h1>
+
+          <p class="mt-5 max-w-2xl text-base sm:text-lg leading-relaxed text-green-50/90">
+            {{ p.lead }}
+          </p>
+
+          <!-- Chiffres clés -->
+          @if (p.facts.length) {
+            <dl class="mt-8 grid grid-cols-2 sm:grid-cols-3 gap-3 max-w-2xl">
+              @for (f of p.facts; track f.label) {
+                <div class="rounded-2xl bg-white/10 ring-1 ring-white/20 backdrop-blur-sm px-4 py-3.5">
+                  <dt class="sr-only">{{ f.label }}</dt>
+                  <dd class="text-lg sm:text-xl lg:text-2xl font-extrabold leading-tight">{{ f.value }}</dd>
+                  <dd class="mt-0.5 text-xs sm:text-sm text-green-50/80 leading-snug">{{ f.label }}</dd>
+                </div>
+              }
+            </dl>
+          }
+        </div>
+
+        <!-- Pictogramme du programme -->
+        <div class="hidden lg:block relative reveal" style="animation-delay: 120ms" aria-hidden="true">
+          <div class="absolute inset-0 rotate-6 rounded-[2rem] bg-white/10 ring-1 ring-white/15"></div>
+          <div class="relative w-44 h-44 rounded-[2rem] bg-white/15 ring-1 ring-white/30 backdrop-blur grid place-items-center shadow-2xl shadow-green-950/30">
+            <svg class="w-20 h-20 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.4">
+              <path stroke-linecap="round" stroke-linejoin="round" [attr.d]="icon(p.icon)" />
+            </svg>
+          </div>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- ===================================================== -->
+  <!-- NAVIGATION ENTRE PROGRAMMES -->
+  <!-- ===================================================== -->
+  <div class="relative z-10 max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 -mt-9">
+    <nav #tabs aria-label="Programmes d'assistance médicale"
+         class="relative no-scrollbar overflow-x-auto rounded-2xl bg-white shadow-lg shadow-green-900/5 ring-1 ring-gray-900/5 p-1.5">
+      <ul class="flex gap-1 min-w-max">
+        @for (prog of programs; track prog.link) {
+          <li>
+            <a [routerLink]="prog.link"
+               routerLinkActive="is-active"
+               ariaCurrentWhenActive="page"
+               class="program-tab block whitespace-nowrap rounded-xl px-4 py-2.5 text-sm font-semibold text-gray-600 transition">
+              {{ prog.label }}
+            </a>
+          </li>
+        }
+      </ul>
+    </nav>
+  </div>
+
+  <!-- ===================================================== -->
+  <!-- CONTENU -->
+  <!-- ===================================================== -->
+  <main class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 pt-12 sm:pt-16">
+
+    <div class="flex items-end justify-between gap-4 mb-8">
+      <div>
+        <p class="text-sm font-semibold uppercase tracking-wider text-green-700">L’essentiel</p>
+        <h2 class="mt-1 text-2xl sm:text-3xl font-extrabold tracking-tight text-gray-900">
+          {{ p.sectionsTitle ?? 'Ce qu’il faut savoir' }}
+        </h2>
+      </div>
+    </div>
+
+    <div class="grid gap-5 sm:gap-6"
+         [ngClass]="hasImages() ? 'md:grid-cols-2 lg:grid-cols-3' : 'md:grid-cols-2'">
+
+      @for (s of p.sections; track s.title; let i = $index; let last = $last) {
+        @let t = tone(s.tone);
+        @let bullet = s.bullet ?? 'check';
+        @let wide = isWide(s, last);
+
+        <article class="reveal group relative flex flex-col overflow-hidden rounded-2xl bg-white ring-1 ring-gray-900/[0.06] shadow-sm transition duration-300 hover:-translate-y-0.5 hover:shadow-xl hover:shadow-green-900/5"
+                 [ngClass]="{ 'md:col-span-2': wide }"
+                 [style.animation-delay.ms]="80 + i * 70">
+
+          <span class="absolute inset-x-0 top-0 h-1" [ngClass]="t.bar" aria-hidden="true"></span>
+
+          @if (s.image) {
+            <div class="overflow-hidden aspect-[16/10] bg-gray-100">
+              <img [src]="s.image" [alt]="s.imageAlt ?? s.title" loading="lazy"
+                   class="w-full h-full object-cover transition duration-500 group-hover:scale-105" />
+            </div>
+          }
+
+          <div class="flex-1 p-6 sm:p-7">
+            <div class="flex items-center gap-4">
+              <span class="flex-none grid place-items-center w-12 h-12 rounded-xl ring-1" [ngClass]="t.badge">
+                <svg class="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+                  <path stroke-linecap="round" stroke-linejoin="round" [attr.d]="icon(s.icon)" />
+                </svg>
+              </span>
+              <h3 class="text-lg sm:text-xl font-bold leading-snug text-gray-900">{{ s.title }}</h3>
+            </div>
+
+            <ul class="mt-5 space-y-3"
+                [ngClass]="{ 'md:grid md:grid-cols-2 md:gap-x-8 md:gap-y-3 md:space-y-0': wide && s.items.length > 2 }">
+              @for (line of s.items; track line; let n = $index) {
+                <li class="flex gap-3 text-[15px] sm:text-base leading-relaxed text-gray-700">
+                  <span class="mt-0.5 flex-none grid place-items-center w-6 h-6 rounded-full" [ngClass]="t.bullet" aria-hidden="true">
+                    @switch (bullet) {
+                      @case ('step') {
+                        <span class="text-xs font-bold">{{ n + 1 }}</span>
+                      }
+                      @case ('dot') {
+                        <span class="w-1.5 h-1.5 rounded-full bg-current"></span>
+                      }
+                      @default {
+                        <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="3">
+                          <path stroke-linecap="round" stroke-linejoin="round" [attr.d]="bullet === 'cross' ? cross : check" />
+                        </svg>
+                      }
+                    }
+                  </span>
+                  <span>{{ line }}</span>
+                </li>
+              }
+            </ul>
+          </div>
+        </article>
+      }
+    </div>
+
+    <!-- ===================================================== -->
+    <!-- BESOIN D'AIDE -->
+    <!-- ===================================================== -->
+    <section class="reveal relative mt-14 sm:mt-20 overflow-hidden rounded-3xl bg-gradient-to-br from-green-800 to-emerald-600 text-white px-6 py-10 sm:px-10 sm:py-12">
+      <div class="hero-pattern absolute inset-0 opacity-60" aria-hidden="true"></div>
+      <div class="absolute -right-16 -bottom-24 w-72 h-72 rounded-full bg-emerald-300/20 blur-3xl" aria-hidden="true"></div>
+
+      <div class="relative grid gap-8 lg:grid-cols-[1fr_1.6fr] lg:items-center">
+        <div>
+          <h2 class="text-2xl sm:text-3xl font-extrabold tracking-tight">Besoin d’aide ou d’un renseignement&nbsp;?</h2>
+          <p class="mt-3 text-green-50/90 leading-relaxed">
+            Les équipes de la Sen-CSU vous orientent dans vos démarches de prise en charge,
+            partout au Sénégal.
+          </p>
+        </div>
+
+        <div class="grid gap-3 sm:grid-cols-3">
+          <a routerLink="/nos-services-regionaux" class="help-tile group">
+            <svg class="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" [attr.d]="pin" /></svg>
+            <span class="font-bold">Services régionaux</span>
+            <span class="text-sm opacity-80">Trouver le service Sen-CSU le plus proche</span>
+            <svg class="help-arrow" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" [attr.d]="arrow" /></svg>
+          </a>
+
+          <a routerLink="/reclamation-form" class="help-tile group">
+            <svg class="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" [attr.d]="chat" /></svg>
+            <span class="font-bold">Réclamation</span>
+            <span class="text-sm opacity-80">Signaler une difficulté de prise en charge</span>
+            <svg class="help-arrow" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" [attr.d]="arrow" /></svg>
+          </a>
+
+          <a href="https://sunucsu.sn/pharmacies" target="_blank" rel="noopener" class="help-tile group">
+            <svg class="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" [attr.d]="icon('beaker')" /></svg>
+            <span class="font-bold">Pharmacies partenaires</span>
+            <span class="text-sm opacity-80">Consulter la liste des officines partenaires</span>
+            <svg class="help-arrow" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" [attr.d]="external" /></svg>
+          </a>
+        </div>
+      </div>
+    </section>
+  </main>
+</div>
