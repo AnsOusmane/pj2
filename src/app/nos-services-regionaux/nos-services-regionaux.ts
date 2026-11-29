@@ -2,6 +2,16 @@ import { ChangeDetectionStrategy, ChangeDetectorRef, Component, AfterViewInit } 
 import * as L from 'leaflet';
 import 'leaflet-routing-machine';
 
+/**
+ * leaflet-routing-machine (plugin CommonJS) s'accroche au Leaflet GLOBAL
+ * (`window.L.Routing`). En build de prod (esbuild), `import * as L` est un
+ * espace de noms figé qui ne voit pas `Routing` ajouté après coup : `L.Routing`
+ * y est undefined. On lit donc le plugin sur le global (même instance Leaflet).
+ */
+function getRouting(): any {
+  return (L as any).Routing ?? (globalThis as any).L?.Routing;
+}
+
 interface ServiceRegional {
   region: string;
   adresse: string;
@@ -71,6 +81,11 @@ export class NosServicesRegionauxComponent implements AfterViewInit {
   // Initialisation carte
   //--------------------------------------------------------------------
   private initMap() {
+    // Icônes par défaut de Leaflet : en build, leurs noms sont hachés et Leaflet
+    // ne les retrouve plus (il demandait /marker-icon.png -> image cassée).
+    // Elles sont copiées telles quelles dans assets/leaflet/ (cf. angular.json).
+    L.Icon.Default.imagePath = 'assets/leaflet/';
+
     this.map = L.map('map').setView([14.7, -14.7], 6);
 
     L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png')
@@ -167,8 +182,17 @@ export class NosServicesRegionauxComponent implements AfterViewInit {
 
     this.nearest = closest;
     this.distanceToNearestKm = min; // <--- distance correcte en km
+    // Afficher l'agence la plus proche AVANT le tracé : si l'itinéraire échoue
+    // (plugin, serveur OSRM indisponible…), la localisation reste utilisable.
+    this.cdr.markForCheck();
 
-    if (closest) this.drawRealItinerary();
+    if (closest) {
+      try {
+        this.drawRealItinerary();
+      } catch (err) {
+        console.warn('Itinéraire indisponible :', err);
+      }
+    }
   }
 
   //--------------------------------------------------------------------
@@ -177,16 +201,22 @@ export class NosServicesRegionauxComponent implements AfterViewInit {
 private drawRealItinerary() {
   if (!this.userLat || !this.userLng || !this.nearest) return;
 
+  const Routing = getRouting();
+  if (!Routing) {
+    console.warn('leaflet-routing-machine non chargé : itinéraire non tracé.');
+    return;
+  }
+
   if (this.routingControl) {
     this.map.removeControl(this.routingControl);
   }
 
-  this.routingControl = L.Routing.control({
+  this.routingControl = Routing.control({
     waypoints: [
       L.latLng(this.userLat, this.userLng),
       L.latLng(this.nearest.lat, this.nearest.lng)
     ],
-    router: L.Routing.osrmv1({
+    router: Routing.osrmv1({
       serviceUrl: 'https://router.project-osrm.org/route/v1'
     }),
     lineOptions: {
