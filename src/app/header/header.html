@@ -29,24 +29,32 @@
       alt="Offres CSU">
   </a>
 
-  <button (click)="previousBanner()"
-    class="absolute left-[1px] md:left-1 top-1/2 -translate-y-1/2 -translate-y-[calc(50%+10px)]
-           w-32 h-32 md:w-12 md:h-12
+  <!-- Mobile : chevron SVG sur toute la hauteur (centrage indépendant de la police) ;
+       md+ : glyphe d'origine -->
+  <button (click)="previousBanner()" aria-label="Bannière précédente"
+    class="absolute left-[1px] md:left-1 inset-y-0 md:inset-y-auto md:top-1/2 md:-translate-y-[calc(50%+10px)]
+           w-12 md:h-12
            flex items-center justify-start md:justify-center
-           md:pl-0
-           text-7xl text-green-600
+           text-green-600
            transition">
-    ‹
+    <svg class="md:hidden w-7 h-7" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+         stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <path d="M15 4 7 12l8 8"/>
+    </svg>
+    <span class="hidden md:inline text-7xl">‹</span>
   </button>
 
-  <button (click)="nextBanner()"
-    class="absolute right-[1px] md:right-1 top-1/2 -translate-y-1/2 -translate-y-[calc(50%+10px)]
-           w-32 h-32 md:w-12 md:h-12
+  <button (click)="nextBanner()" aria-label="Bannière suivante"
+    class="absolute right-[1px] md:right-1 inset-y-0 md:inset-y-auto md:top-1/2 md:-translate-y-[calc(50%+10px)]
+           w-12 md:h-12
            flex items-center justify-end md:justify-center
-           md:pr-0
-           text-7xl text-green-600
+           text-green-600
            transition">
-    ›
+    <svg class="md:hidden w-7 h-7" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+         stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <path d="m9 4 8 8-8 8"/>
+    </svg>
+    <span class="hidden md:inline text-7xl">›</span>
   </button>
 
 </div>
