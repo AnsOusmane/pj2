@@ -9,15 +9,7 @@
            border border-green-100 ring-1 ring-green-600/20
            animate-in fade-in zoom-in-95 duration-300"
   >
-    <button
-      (click)="close.emit()"
-      class="absolute top-6 right-6 w-12 h-12 rounded-full bg-white shadow-lg 
-             flex items-center justify-center text-gray-700 hover:text-red-600 
-             hover:bg-red-50 transition-all duration-300 border border-gray-200"
-      aria-label="Fermer"
-    >
-      <span class="text-3xl font-light">×</span>
-    </button>
+    <button appModalClose (click)="close.emit()"></button>
 
     <div class="space-y-12">
       <!-- TITRE CENTRAL -->

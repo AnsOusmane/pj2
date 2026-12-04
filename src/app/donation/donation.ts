@@ -1,12 +1,13 @@
 import { ChangeDetectionStrategy, Component, EventEmitter, Output } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
+import { ModalCloseComponent } from '../shared/modal-close/modal-close';
 
 @Component({
   changeDetection: ChangeDetectionStrategy.OnPush,
   selector: 'app-donation',
   standalone: true,
-  imports: [CommonModule, FormsModule],
+  imports: [CommonModule, FormsModule, ModalCloseComponent],
   templateUrl: './donation.html',
 })
 export class DonationComponent {

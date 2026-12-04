@@ -23,8 +23,10 @@ export class Footer {
   @Output() openDonation = new EventEmitter<void>();
   /** Prod : la section Appels d'offres est en pause → on ouvre une modale d'info. */
   @Output() openAppelsOffreInfo = new EventEmitter<void>();
+  /** Sections pas encore publiées (Espace média) → modale « en rédaction » avec ce titre. */
+  @Output() openPageEnRedaction = new EventEmitter<string>();
 
-  /** Affiche « (en édition) » à côté du libellé tant que la section n'est pas publiée. */
+  /** Section Appels d'offres publiée ou non (sinon : modale d'info). */
   readonly appelsOffreEnabled = environment.appelsOffreEnabled;
 
   constructor(private router: Router) {}

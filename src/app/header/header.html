@@ -214,22 +214,22 @@
                        transition-all duration-200 z-50"
               >
                 <li>
-                  <button class="w-full text-left px-4 py-2 hover:bg-green-600 hover:text-white" (click)="openPageEnRedaction.emit()">
+                  <button class="w-full text-left px-4 py-2 hover:bg-green-600 hover:text-white" (click)="openPageEnRedaction.emit('Rapports officiels')">
                     Rapports officiels
                   </button>
                 </li>
                 <li>
-                  <button class="w-full text-left px-4 py-2 hover:bg-green-600 hover:text-white" (click)="openPageEnRedaction.emit()">
+                  <button class="w-full text-left px-4 py-2 hover:bg-green-600 hover:text-white" (click)="openPageEnRedaction.emit('Guides')">
                     Guides
                   </button>
                 </li>
                 <li>
-                  <button class="w-full text-left px-4 py-2 hover:bg-green-600 hover:text-white" (click)="openPageEnRedaction.emit()">
+                  <button class="w-full text-left px-4 py-2 hover:bg-green-600 hover:text-white" (click)="openPageEnRedaction.emit('Décrets')">
                     Décrets
                   </button>
                 </li>
                 <li>
-                  <button class="w-full text-left px-4 py-2 hover:bg-green-600 hover:text-white" (click)="openPageEnRedaction.emit()">
+                  <button class="w-full text-left px-4 py-2 hover:bg-green-600 hover:text-white" (click)="openPageEnRedaction.emit('Manuels d\'audit')">
                     Manuels d'audit
                   </button>
                 </li>
@@ -321,9 +321,10 @@
                  transition-all duration-200"
         >
           <ul class="flex flex-col text-green-600 font-medium">
-            <li><button class="w-full text-left px-4 py-2 hover:bg-green-600 hover:text-white" >Communiqués(en édition) </button></li>      <!-- (click)="goToComuPresse()" -->
-            <li><button class="w-full text-left px-4 py-2 hover:bg-green-600 hover:text-white" >Dossiers média(en édition)</button></li> <!-- (click)="goToMedia()" -->
-            <li><button class="w-full text-left px-4 py-2 hover:bg-green-600 hover:text-white" >Banque d'images(en édition)</button></li><!--(click)="goToBankImg()" -->
+            <!-- Sections en rédaction → modale ; futur : goToComuPresse() / goToMedia() / goToBankImg() -->
+            <li><button class="w-full text-left px-4 py-2 hover:bg-green-600 hover:text-white" (click)="openPageEnRedaction.emit('Communiqués de presse')">Communiqués</button></li>
+            <li><button class="w-full text-left px-4 py-2 hover:bg-green-600 hover:text-white" (click)="openPageEnRedaction.emit('Dossiers médias')">Dossiers média</button></li>
+            <li><button class="w-full text-left px-4 py-2 hover:bg-green-600 hover:text-white" (click)="openPageEnRedaction.emit('Banque d\'images')">Banque d'images</button></li>
           </ul>
         </div>
       </div>
@@ -486,10 +487,10 @@
         </button>
 
         <div *ngIf="mobileDropdown.publications" class="pl-3 space-y-0.5 text-[13px] font-normal text-green-800/75">
-          <button class="block w-full text-left px-2 py-1.5 rounded-lg hover:bg-green-600/10 transition" (click)="openPageEnRedaction.emit(); closeMobileMenu()">Rapports officiels</button>
-          <button class="block w-full text-left px-2 py-1.5 rounded-lg hover:bg-green-600/10 transition" (click)="openPageEnRedaction.emit(); closeMobileMenu()">Guides</button>
-          <button class="block w-full text-left px-2 py-1.5 rounded-lg hover:bg-green-600/10 transition" (click)="openPageEnRedaction.emit(); closeMobileMenu()">Décrets</button>
-          <button class="block w-full text-left px-2 py-1.5 rounded-lg hover:bg-green-600/10 transition" (click)="openPageEnRedaction.emit(); closeMobileMenu()">Manuels d'audit</button>
+          <button class="block w-full text-left px-2 py-1.5 rounded-lg hover:bg-green-600/10 transition" (click)="openPageEnRedaction.emit('Rapports officiels'); closeMobileMenu()">Rapports officiels</button>
+          <button class="block w-full text-left px-2 py-1.5 rounded-lg hover:bg-green-600/10 transition" (click)="openPageEnRedaction.emit('Guides'); closeMobileMenu()">Guides</button>
+          <button class="block w-full text-left px-2 py-1.5 rounded-lg hover:bg-green-600/10 transition" (click)="openPageEnRedaction.emit('Décrets'); closeMobileMenu()">Décrets</button>
+          <button class="block w-full text-left px-2 py-1.5 rounded-lg hover:bg-green-600/10 transition" (click)="openPageEnRedaction.emit('Manuels d\'audit'); closeMobileMenu()">Manuels d'audit</button>
         </div>
       </div>
     </li>
@@ -534,9 +535,9 @@
         <span class="transition-transform" [class.rotate-180]="mobileDropdown.media">▾</span>
       </button>
       <div *ngIf="mobileDropdown.media" class="pl-3 mt-1 pb-2 space-y-0.5 text-[14px] font-normal text-green-800/90">
-        <button class="block w-full text-left px-2 py-1.5 rounded-lg hover:bg-green-600/10 transition" (click)="closeMobileMenu()">Communiqués (en édition)</button>
-        <button class="block w-full text-left px-2 py-1.5 rounded-lg hover:bg-green-600/10 transition" (click)="closeMobileMenu()">Dossiers média (en édition)</button>
-        <button class="block w-full text-left px-2 py-1.5 rounded-lg hover:bg-green-600/10 transition" (click)="closeMobileMenu()">Banque d'images (en édition)</button>
+        <button class="block w-full text-left px-2 py-1.5 rounded-lg hover:bg-green-600/10 transition" (click)="openPageEnRedaction.emit('Communiqués de presse'); closeMobileMenu()">Communiqués</button>
+        <button class="block w-full text-left px-2 py-1.5 rounded-lg hover:bg-green-600/10 transition" (click)="openPageEnRedaction.emit('Dossiers médias'); closeMobileMenu()">Dossiers média</button>
+        <button class="block w-full text-left px-2 py-1.5 rounded-lg hover:bg-green-600/10 transition" (click)="openPageEnRedaction.emit('Banque d\'images'); closeMobileMenu()">Banque d'images</button>
       </div>
     </li>
 

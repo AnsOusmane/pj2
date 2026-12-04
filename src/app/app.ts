@@ -15,6 +15,8 @@ import { ScrollTopComponent } from './core/scroll-top/scroll-top';
 import { SearchComponent } from './core/search/search';
 import { ChatComponent } from './core/chat/chat';
 import { ConsentBannerComponent } from './consent-banner/consent-banner';
+import { ModalCloseComponent } from './shared/modal-close/modal-close';
+import { EnRedactionComponent } from './shared/en-redaction/en-redaction';
 import { environment } from '../environments/environment';
 import { SeoService } from './services/seo.service';
 
@@ -39,6 +41,8 @@ const DEFAULT_DESCRIPTION = "Agence de la Couverture Sanitaire Universelle du S�
     SearchComponent,
     ChatComponent,
     ConsentBannerComponent,
+    ModalCloseComponent,
+    EnRedactionComponent,
   ],
   templateUrl: './app.html',
 })
@@ -56,8 +60,10 @@ export class App implements AfterViewInit {
   showMissionsvision = signal(false);
   /** Modale « Appels d'offres bientôt disponible » (affichée en prod, cf. environment). */
   showAppelsOffreInfo = signal(false);
-  /** Modale générique « Page en rédaction » (sections Publications pas encore en prod). */
+  /** Modale générique « en rédaction » (Publications, Espace média pas encore en prod). */
   showPageEnRedaction = signal(false);
+  /** Titre affiché dans cette modale (nom de la section cliquée). */
+  pageEnRedactionTitre = signal('Page en rédaction');
 
   constructor(
     @Inject(PLATFORM_ID) private platformId: Object,
@@ -119,7 +125,10 @@ export class App implements AfterViewInit {
   closeMissionsvision() { this.showMissionsvision.set(false); }
   openAppelsOffreInfo() { this.showAppelsOffreInfo.set(true); }
   closeAppelsOffreInfo() { this.showAppelsOffreInfo.set(false); }
-  openPageEnRedaction() { this.showPageEnRedaction.set(true); }
+  openPageEnRedaction(titre?: string) {
+    this.pageEnRedactionTitre.set(titre || 'Page en rédaction');
+    this.showPageEnRedaction.set(true);
+  }
   closePageEnRedaction() { this.showPageEnRedaction.set(false); }
   goHome() { this.router.navigate(['/']); }
 }

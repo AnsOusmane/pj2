@@ -45,7 +45,7 @@
   (openOrganigramme)="openOrganigramme()"
   (openMissionsvision)="openMissionsvision()"
   (openAppelsOffreInfo)="openAppelsOffreInfo()"
-  (openPageEnRedaction)="openPageEnRedaction()"
+  (openPageEnRedaction)="openPageEnRedaction($event)"
   (goHome)="goHome()"
 ></app-header>
 
@@ -62,24 +62,14 @@
     class="relative w-full max-w-5xl bg-white rounded-2xl shadow-2xl overflow-hidden"
     (click)="$event.stopPropagation()"
   >
-    <button type="button" (click)="showAbout.set(false)" aria-label="Fermer"
-      class="absolute top-3 right-3 z-20 w-10 h-10 rounded-full flex items-center justify-center
-             bg-white/95 text-gray-600 shadow-md ring-1 ring-black/10
-             hover:bg-green-600 hover:text-white hover:ring-green-600
-             focus:outline-none focus-visible:ring-2 focus-visible:ring-green-600
-             transition-colors duration-200">
-      <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor"
-           stroke-width="2.5" stroke-linecap="round" aria-hidden="true">
-        <path d="M6 6l12 12M18 6 6 18"/>
-      </svg>
-    </button>
+    <button appModalClose (click)="showAbout.set(false)"></button>
     <div class="p-6 overflow-y-auto max-h-[90vh]">
       <app-about-timeline></app-about-timeline>
     </div>
   </div>
 </div>
 
-<!-- Modale Faire un don -->
+<!-- Modale Faire un don (le composant gère sa propre fenêtre et son bouton Fermer) -->
 <div
   *ngIf="showDonation()"
   class="fixed inset-0 z-50 flex items-center justify-center bg-black/50 backdrop-blur-sm p-4"
@@ -93,22 +83,17 @@
   </div>
 </div>
 
-<!-- Overlay Organigramme -->
+<!-- Modale Organigramme (section en rédaction) -->
 <div
   *ngIf="showOrganigramme()"
   class="fixed inset-0 z-50 flex items-center justify-center bg-black/50 backdrop-blur-sm p-4"
   (click)="closeOrganigramme()"
 >
   <div
-    class="relative w-full max-w-4xl bg-white rounded-lg shadow-xl"
+    class="relative w-full max-w-md bg-white rounded-2xl shadow-2xl overflow-hidden"
     (click)="$event.stopPropagation()"
   >
-    <button
-      (click)="closeOrganigramme()"
-      class="fixed top-4 right-4 text-white bg-red-600 hover:bg-red-700 w-10 h-10 rounded-full flex items-center justify-center text-2xl font-bold leading-none z-50"
-    >
-      &times;
-    </button>
+    <button appModalClose (click)="closeOrganigramme()"></button>
     <app-organigramme (close)="closeOrganigramme()"></app-organigramme>
   </div>
 </div>
@@ -123,22 +108,13 @@
     class="relative w-full max-w-5xl bg-white rounded-2xl shadow-2xl overflow-hidden"
     (click)="$event.stopPropagation()"
   >
-    <button type="button" (click)="closeMissionsvision()" aria-label="Fermer"
-      class="absolute top-3 right-3 z-20 w-10 h-10 rounded-full flex items-center justify-center
-             bg-white/95 text-gray-600 shadow-md ring-1 ring-black/10
-             hover:bg-green-600 hover:text-white hover:ring-green-600
-             focus:outline-none focus-visible:ring-2 focus-visible:ring-green-600
-             transition-colors duration-200">
-      <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor"
-           stroke-width="2.5" stroke-linecap="round" aria-hidden="true">
-        <path d="M6 6l12 12M18 6 6 18"/>
-      </svg>
-    </button>
+    <button appModalClose (click)="closeMissionsvision()"></button>
     <div class="p-6 overflow-y-auto max-h-[90vh]">
       <app-missionsvision></app-missionsvision>
     </div>
   </div>
 </div>
+
 <!-- Modale Appels d'offres (section en pause en prod : « bientôt disponible ») -->
 <div
   *ngIf="showAppelsOffreInfo()"
@@ -146,30 +122,11 @@
   (click)="closeAppelsOffreInfo()"
 >
   <div
-    class="relative w-full max-w-md p-8 bg-white rounded-2xl shadow-2xl text-center"
+    class="relative w-full max-w-md bg-white rounded-2xl shadow-2xl overflow-hidden"
     (click)="$event.stopPropagation()"
   >
-    <button
-      (click)="closeAppelsOffreInfo()"
-      class="absolute top-3 right-4 text-gray-500 hover:text-gray-800 text-3xl font-bold leading-none"
-      aria-label="Fermer"
-    >
-      &times;
-    </button>
-    <div class="w-16 h-16 mx-auto bg-green-100 rounded-2xl flex items-center justify-center mb-4 text-3xl">
-      🗂️
-    </div>
-    <h2 class="text-2xl font-bold text-green-700 mb-2">Appels d'offres</h2>
-    <p class="text-gray-600 leading-relaxed">
-      Cette section est en cours de préparation et sera bientôt disponible.
-      Merci de votre patience.
-    </p>
-    <button
-      (click)="closeAppelsOffreInfo()"
-      class="mt-6 inline-block px-6 py-2.5 rounded-full bg-green-600 text-white font-semibold hover:bg-green-700 transition"
-    >
-      J'ai compris
-    </button>
+    <button appModalClose (click)="closeAppelsOffreInfo()"></button>
+    <app-en-redaction titre="Appels d'offres" (action)="closeAppelsOffreInfo()"></app-en-redaction>
   </div>
 </div>
 
@@ -180,36 +137,11 @@
   (click)="closePageEnRedaction()"
 >
   <div
-    class="relative w-full max-w-xl bg-white rounded-2xl shadow-xl overflow-hidden"
+    class="relative w-full max-w-md bg-white rounded-2xl shadow-2xl overflow-hidden"
     (click)="$event.stopPropagation()"
   >
-    <button
-      (click)="closePageEnRedaction()"
-      class="fixed top-4 right-4 text-white bg-red-600 hover:bg-red-700 w-10 h-10 rounded-full flex items-center justify-center text-2xl font-bold leading-none z-50"
-      aria-label="Fermer"
-    >
-      &times;
-    </button>
-    <div class="flex flex-col items-center justify-center h-80 text-center px-6">
-      <div class="mb-4 text-green-500">
-        <svg xmlns="http://www.w3.org/2000/svg"
-             class="w-14 h-14"
-             fill="none"
-             viewBox="0 0 24 24"
-             stroke="currentColor"
-             stroke-width="1.5">
-          <path stroke-linecap="round" stroke-linejoin="round"
-                d="M11.25 9v2.25m0 3h.008v.008H11.25v-.008ZM21 12a9 9 0 11-18 0 9 9 0 0118 0Z" />
-        </svg>
-      </div>
-      <h2 class="text-xl font-semibold text-gray-800 mb-2">
-        Page en rédaction
-      </h2>
-      <p class="text-gray-500 max-w-sm">
-        Cette section est actuellement en cours de mise à jour.
-        Merci de revenir un peu plus tard.
-      </p>
-    </div>
+    <button appModalClose (click)="closePageEnRedaction()"></button>
+    <app-en-redaction [titre]="pageEnRedactionTitre()" (action)="closePageEnRedaction()"></app-en-redaction>
   </div>
 </div>
 
@@ -220,7 +152,8 @@
   (openMissionsvision)="openMissionsvision()"
   (openOrganigramme)="openOrganigramme()"
   (openDonation)="openDonation()"
-  (openAppelsOffreInfo)="openAppelsOffreInfo()">
+  (openAppelsOffreInfo)="openAppelsOffreInfo()"
+  (openPageEnRedaction)="openPageEnRedaction($event)">
 </app-footer>
 <app-consent-banner></app-consent-banner>
 

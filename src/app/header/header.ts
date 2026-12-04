@@ -26,10 +26,10 @@ export class HeaderComponent implements AfterViewInit {
   @Output() goHome = new EventEmitter<void>();
   /** Prod : la section Appels d'offres est en pause → on ouvre une modale d'info. */
   @Output() openAppelsOffreInfo = new EventEmitter<void>();
-  /** Sous-menu Publications : pages pas encore en prod → modale « Page en rédaction ». */
-  @Output() openPageEnRedaction = new EventEmitter<void>();
+  /** Publications / Espace média pas encore en prod → modale « en rédaction » avec ce titre. */
+  @Output() openPageEnRedaction = new EventEmitter<string>();
 
-  /** Affiche « (en édition) » à côté du libellé tant que la section n'est pas publiée. */
+  /** Section Appels d'offres publiée ou non (sinon : modale d'info). */
   readonly appelsOffreEnabled = environment.appelsOffreEnabled;
 
   bannerImages: string[] = [

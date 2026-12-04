@@ -40,7 +40,7 @@
       <ul class="space-y-2 text-white/80 text-sm">
         <li><button (click)="openAboutTimeline.emit()" class="hover:underline">A propos</button></li>
         <li><button (click)="openMissionsvision.emit()" class="hover:underline">Vision et missions</button></li>
-        <li><button (click)="openOrganigramme.emit()" class="hover:underline">Organnigramme</button></li>
+        <li><button (click)="openOrganigramme.emit()" class="hover:underline">Organigramme</button></li>
         <li><button (click)="goToAppelsOffre()" class="hover:underline">Appels d'offres</button></li>
       </ul>
     </div>
@@ -60,9 +60,10 @@
     <div>
       <h3 class="font-semibold mb-3 uppercase tracking-wide text-sm">Espace média</h3>
       <ul class="space-y-2 text-white/80 text-sm">
-        <li><button class="hover:underline">Communiqués de presse (en édition)</button></li>
-        <li><button class="hover:underline">Dossiers médias (en édition)</button></li>
-        <li><button class="hover:underline">Banque d'image (en édition)</button></li>
+        <!-- Sections en rédaction → modale « en rédaction » -->
+        <li><button (click)="openPageEnRedaction.emit('Communiqués de presse')" class="hover:underline">Communiqués de presse</button></li>
+        <li><button (click)="openPageEnRedaction.emit('Dossiers médias')" class="hover:underline">Dossiers médias</button></li>
+        <li><button (click)="openPageEnRedaction.emit('Banque d\'images')" class="hover:underline">Banque d'images</button></li>
       </ul>
     </div>
 
