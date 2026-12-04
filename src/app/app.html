@@ -109,7 +109,8 @@
     (click)="$event.stopPropagation()"
   >
     <button appModalClose (click)="closeMissionsvision()"></button>
-    <div class="p-6 overflow-y-auto max-h-[90vh]">
+    <!-- Pas de padding : la photo de couverture est bord à bord, le composant gère ses marges -->
+    <div class="overflow-y-auto max-h-[90vh]">
       <app-missionsvision></app-missionsvision>
     </div>
   </div>
