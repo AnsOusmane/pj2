@@ -1,8 +1,11 @@
 import { ChangeDetectionStrategy, Component } from '@angular/core';
 import { CommonModule } from '@angular/common';
+import { FigureGratuiteComponent, NomFigure } from '../shared/figure-gratuite/figure-gratuite';
 
 interface CesareItem {
   title: string;
+  /** Figure affichée en tête de carte. */
+  figure: NomFigure;
   content: string[];
 }
 
@@ -10,7 +13,7 @@ interface CesareItem {
   changeDetection: ChangeDetectionStrategy.OnPush,
   selector: 'app-cesarienne',
   standalone: true,
-  imports: [CommonModule],
+  imports: [CommonModule, FigureGratuiteComponent],
   templateUrl: './cesarienne.html',
 })
 export class CesarienneComponent {
@@ -18,6 +21,7 @@ export class CesarienneComponent {
   cesarienneData: CesareItem[] = [
     {
       title: "Éligibilité",
+      figure: 'enceinte',
       content: [
         "Toute femme sénégalaise en état de grossesse",
         "Cas nécessitant une césarienne : obligatoire, de nécessité ou de prudence"
@@ -25,6 +29,7 @@ export class CesarienneComponent {
     },
     {
       title: "Structures concernées",
+      figure: 'hopital',
       content: [
         "Tous les hôpitaux publics du pays",
         "Centres de santé habilités",
@@ -35,6 +40,7 @@ export class CesarienneComponent {
     },
     {
       title: "Prise en charge gratuite",
+      figure: 'bebe',
       content: [
         "Acte opératoire de la césarienne",
         "Bilan pré-opératoire",

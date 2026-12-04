@@ -1,8 +1,11 @@
 import { ChangeDetectionStrategy, Component } from '@angular/core';
 import { CommonModule } from '@angular/common';
+import { FigureGratuiteComponent, NomFigure } from '../shared/figure-gratuite/figure-gratuite';
 
 interface SesameItem {
   title: string;
+  /** Figure affichée en tête de carte. */
+  figure: NomFigure;
   color: string;     // ex: "green-600"
   content: string[];
 }
@@ -11,7 +14,7 @@ interface SesameItem {
   changeDetection: ChangeDetectionStrategy.OnPush,
   selector: 'app-plan-sesame',
   standalone: true,
-  imports: [CommonModule],
+  imports: [CommonModule, FigureGratuiteComponent],
   templateUrl: './plan-sesame.html'
 })
 export class PlanSesameComponent {
@@ -20,6 +23,7 @@ export class PlanSesameComponent {
 
     {
       title: "Conditions d'éligibilité",
+      figure: 'personne-agee',
       color: "green-600",
       content: [
         "Être âgé de 60 ans ou plus",
@@ -31,6 +35,7 @@ export class PlanSesameComponent {
 
     {
       title: "Structures concernées",
+      figure: 'hopital',
       color: "blue-600",
       content: [
         "Postes de santé (1ère intention)",
@@ -42,6 +47,7 @@ export class PlanSesameComponent {
 
     {
       title: "Soins gratuits",
+      figure: 'stethoscope',
       color: "emerald-600",
       content: [
         "Consultations",
@@ -54,6 +60,7 @@ export class PlanSesameComponent {
 
     {
       title: "Particularités de prise en charge",
+      figure: 'info',
       color: "orange-600",
       content: [
         "100% de prise en charge pour PAF",
@@ -64,6 +71,7 @@ export class PlanSesameComponent {
 
     {
       title: "Actes exclus",
+      figure: 'exclus',
       color: "red-600",
       content: [
         "Prothèses (dentaires, hanches, etc.)",
