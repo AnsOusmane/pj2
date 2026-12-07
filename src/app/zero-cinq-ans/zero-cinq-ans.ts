@@ -1,11 +1,12 @@
 import { ChangeDetectionStrategy, Component, HostListener } from '@angular/core';
 import { CommonModule } from '@angular/common';
+import { FigureGratuiteComponent } from '../shared/figure-gratuite/figure-gratuite';
 
 @Component({
   changeDetection: ChangeDetectionStrategy.OnPush,
   selector: 'app-zero-cinq-ans',
   standalone: true,
-  imports: [CommonModule],
+  imports: [CommonModule, FigureGratuiteComponent],
   templateUrl: './zero-cinq-ans.html',
   styleUrls: ['./zero-cinq-ans.css']
 })
