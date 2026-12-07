@@ -13,7 +13,7 @@ export type NomFigure = 'rein' | keyof typeof FIGURES_FA;
   standalone: true,
   host: { class: 'block' },
   template: `
-    <div class="h-36 sm:h-40 lg:h-44 bg-white flex items-center justify-center text-green-700" aria-hidden="true">
+    <div class="h-36 sm:h-40 lg:h-44 bg-white flex items-center justify-center text-green-600" aria-hidden="true">
       @if (nom() === 'rein') {
         <!-- Reins dessinés sur mesure (pas d'équivalent dans Font Awesome Free) -->
         <svg class="h-28 sm:h-32 lg:h-36 w-auto" viewBox="0 0 120 120" fill="none">
