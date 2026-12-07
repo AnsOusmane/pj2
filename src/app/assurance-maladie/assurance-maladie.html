@@ -1,6 +1,10 @@
 <div class="w-full max-w-screen-2xl mx-auto mt-8 mb-16 px-4 xs:px-5 sm:px-6 md:px-8 lg:px-10 xl:px-12 2xl:px-16">
   <!-- Carte principale "page blanche" -->
-  <div class="bg-white rounded-2xl sm:rounded-3xl shadow-xl md:shadow-2xl border border-gray-100/80 overflow-hidden">
+  <div class="relative
+       before:absolute before:inset-0
+       before:rounded-[1.5rem] sm:before:rounded-[3rem]
+       before:border before:border-green-600
+       before:pointer-events-none">
     
     <!-- Padding interne qui s'adapte -->
     <div class="p-5 xs:p-6 sm:p-8 md:p-9 lg:p-10 xl:p-12">
@@ -11,9 +15,9 @@
         <!-- Carte 1 -->
         <div
           (click)="showContent('poste')"
-          class="group bg-white border border-gray-200 rounded-2xl overflow-hidden cursor-pointer transition-all duration-300 hover:shadow-xl hover:border-green-500/60 hover:-translate-y-1"
+          class="group bg-white border border-gray-200 rounded-2xl overflow-hidden cursor-pointer transition-all duration-300 hover:border-green-500/60"
           [ngClass]="{
-            'border-green-600 shadow-green-300 shadow-md -translate-y-1': selectedKey === 'poste'
+            'border-green-600 bg-green-50': selectedKey === 'poste'
           }"
         >
           <div class="p-4 sm:p-5">
@@ -31,9 +35,9 @@
         <!-- Carte 2 -->
         <div
           (click)="showContent('eleve')"
-          class="group bg-white border border-gray-200 rounded-2xl overflow-hidden cursor-pointer transition-all duration-300 hover:shadow-xl hover:border-green-500/60 hover:-translate-y-1"
+          class="group bg-white border border-gray-200 rounded-2xl overflow-hidden cursor-pointer transition-all duration-300 hover:border-green-500/60"
           [ngClass]="{
-            'border-green-600 shadow-green-300 shadow-md -translate-y-1': selectedKey === 'eleve'
+            'border-green-600 bg-green-50': selectedKey === 'eleve'
           }"
         >
           <div class="p-4 sm:p-5">
@@ -51,9 +55,9 @@
         <!-- Carte 3 -->
         <div
           (click)="showContent('daara')"
-          class="group bg-white border border-gray-200 rounded-2xl overflow-hidden cursor-pointer transition-all duration-300 hover:shadow-xl hover:border-green-500/60 hover:-translate-y-1"
+          class="group bg-white border border-gray-200 rounded-2xl overflow-hidden cursor-pointer transition-all duration-300 hover:border-green-500/60"
           [ngClass]="{
-            'border-green-600 shadow-green-300 shadow-md -translate-y-1': selectedKey === 'daara'
+            'border-green-600 bg-green-50': selectedKey === 'daara'
           }"
         >
           <div class="p-4 sm:p-5">
