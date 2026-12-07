@@ -41,11 +41,7 @@ export class HeroComponent implements OnInit {
           </div>
 
           <div class="space-y-4">
-            <button 
-              (click)="goToComuPresse()" 
-              class="text-left w-full font-semibold text-lg font-bold text-white hover:underline hover:text-green-800 transition-colors duration-300">
-              Césariennes gratuites
-            </button>
+            <h3 class="text-lg font-bold text-white">Césariennes gratuites</h3>
             <p class="text-base leading-relaxed">
               Gratuité totale pour toutes les femmes nécessitant une intervention, garantissant la protection de la mère et du nouveau-né.
             </p>

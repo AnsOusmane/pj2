@@ -49,6 +49,8 @@ module.exports = {
       fontFamily: {
         // Police par défaut de tout le site (comme l'accueil) : Exo 2.
         sans: ['"Exo 2"', 'ui-sans-serif', 'system-ui', 'sans-serif'],
+        // Ancienne police système (ex. : le « @ » des réseaux sociaux).
+        systeme: ['ui-sans-serif', 'system-ui', 'Segoe UI', 'Arial', 'sans-serif'],
         sharetech: ['"Share Tech"', 'sans-serif'],
         exo2: ['"Exo 2"', 'sans-serif'],
         play: ['Play', 'sans-serif'],
