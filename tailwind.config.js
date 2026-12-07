@@ -25,6 +25,10 @@ module.exports = {
 
   theme: {
     extend: {
+      colors: {
+        // Vert du menu assombri de 10 % (green-600 #16a34a × 0,9) — footer & figures.
+        'csu-fonce': '#149343',
+      },
       screens: {
         '2xl': '1536px',
         '3xl': '1800px',
