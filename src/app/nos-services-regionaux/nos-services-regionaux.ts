@@ -82,7 +82,7 @@ export class NosServicesRegionauxComponent implements AfterViewInit {
       region: 'Dakar',
       adresse: 'Ouest Foire, Dakar',
       telephone: '77 762 67 48',
-      email: 'srdakar@sencsu.sn',
+      email: 'csurdakar@sencsu.sn',
       horaires: 'Lun–Ven : 08h–17h',
       lat: 14.7501703,
       lng: -17.4688052
