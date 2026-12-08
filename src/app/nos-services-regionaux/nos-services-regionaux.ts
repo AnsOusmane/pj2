@@ -1,15 +1,58 @@
-import { ChangeDetectionStrategy, ChangeDetectorRef, Component, AfterViewInit } from '@angular/core';
-import * as L from 'leaflet';
-import 'leaflet-routing-machine';
+import { ChangeDetectionStrategy, ChangeDetectorRef, Component, AfterViewInit, Inject, PLATFORM_ID } from '@angular/core';
+import { isPlatformBrowser } from '@angular/common';
+import type * as Leaflet from 'leaflet';
+
+/**
+ * Leaflet est chargé dynamiquement, dans le navigateur uniquement : il accède à
+ * `window`/`document` dès son import, ce qui ferait échouer le pré-rendu (build
+ * côté serveur). La page (liste des agences) est ainsi pré-rendue en HTML, et la
+ * carte s'ajoute une fois le JS chargé.
+ */
+let L: typeof Leaflet;
+async function loadLeaflet(): Promise<void> {
+  if (L) return;
+  // Leaflet est un module CommonJS : en import dynamique, le build l'expose
+  // uniquement en export par défaut (`export default …`), d'où `.default`.
+  const mod: any = await import('leaflet');
+  L = mod.default ?? mod;
+}
+
+/**
+ * Plugin d'itinéraire (~735 Ko non compressés) : chargé seulement au moment de
+ * tracer un trajet, pour ne pas retarder l'affichage de la carte. Il s'accroche
+ * au Leaflet global (window.L) : Leaflet doit être chargé AVANT.
+ */
+async function loadRouting(): Promise<void> {
+  await loadLeaflet();
+  await import('leaflet-routing-machine');
+}
 
 /**
  * leaflet-routing-machine (plugin CommonJS) s'accroche au Leaflet GLOBAL
- * (`window.L.Routing`). En build de prod (esbuild), `import * as L` est un
- * espace de noms figé qui ne voit pas `Routing` ajouté après coup : `L.Routing`
- * y est undefined. On lit donc le plugin sur le global (même instance Leaflet).
+ * (`window.L.Routing`). `L` étant l'objet Leaflet lui-même (export par défaut,
+ * même instance que window.L), `L.Routing` suffit normalement ; le repli sur le
+ * global reste par sécurité.
  */
 function getRouting(): any {
   return (L as any).Routing ?? (globalThis as any).L?.Routing;
+}
+
+/**
+ * PERF : le CSS de Leaflet n'est plus dans le bundle global (il alourdissait
+ * le CSS bloquant de TOUTES les pages). Il est émis à part sous `leaflet.css`
+ * (angular.json : bundleName « leaflet », inject: false) et chargé ici,
+ * uniquement sur cette page, une seule fois.
+ */
+function loadLeafletCss(): Promise<void> {
+  if (document.getElementById('leaflet-css')) return Promise.resolve();
+  return new Promise(resolve => {
+    const link = document.createElement('link');
+    link.id = 'leaflet-css';
+    link.rel = 'stylesheet';
+    link.href = 'leaflet.css';
+    link.onload = link.onerror = () => resolve();
+    document.head.appendChild(link);
+  });
 }
 
 interface ServiceRegional {
@@ -31,7 +74,7 @@ interface ServiceRegional {
 })
 export class NosServicesRegionauxComponent implements AfterViewInit {
 
-  map!: L.Map;
+  map!: Leaflet.Map;
   routingControl: any;
 
   services: ServiceRegional[] = [
@@ -70,10 +113,21 @@ export class NosServicesRegionauxComponent implements AfterViewInit {
   /** true après une sélection manuelle (pas de position réelle : pas d'itinéraire tracé). */
   manualSelection = false;
 
-  constructor(private cdr: ChangeDetectorRef) {}
+  constructor(
+    private cdr: ChangeDetectorRef,
+    @Inject(PLATFORM_ID) private platformId: Object
+  ) {}
+
+  /** Résolue quand la carte est créée (Leaflet + son CSS chargés). */
+  private mapReady: Promise<void> = Promise.resolve();
 
   ngAfterViewInit(): void {
-    this.initMap();
+    // Carte + géolocalisation : navigateur uniquement (rien à faire au pré-rendu).
+    if (!isPlatformBrowser(this.platformId)) return;
+    // En parallèle : chargement de la carte ET demande de position. L'agence la
+    // plus proche s'affiche dès la position connue ; ce qui touche à la carte
+    // (zoom, itinéraire) attend `mapReady`.
+    this.mapReady = Promise.all([loadLeaflet(), loadLeafletCss()]).then(() => this.initMap());
     this.getUser();
   }
 
@@ -139,7 +193,7 @@ export class NosServicesRegionauxComponent implements AfterViewInit {
     this.distanceToNearestKm = null;
     this.manualSelection = true;
     this.geoFailed = false;
-    this.map?.setView([sr.lat, sr.lng], 9);
+    this.mapReady.then(() => this.map?.setView([sr.lat, sr.lng], 9));
 
     // Le résultat (nearest-box) s'affiche en haut de page : on y ramène
     // l'utilisateur, notamment quand il vient de choisir depuis une carte
@@ -187,11 +241,11 @@ export class NosServicesRegionauxComponent implements AfterViewInit {
     this.cdr.markForCheck();
 
     if (closest) {
-      try {
-        this.drawRealItinerary();
-      } catch (err) {
-        console.warn('Itinéraire indisponible :', err);
-      }
+      // Le tracé attend la carte puis le plugin d'itinéraire (chargé à la demande).
+      this.mapReady
+        .then(() => loadRouting())
+        .then(() => this.drawRealItinerary())
+        .catch((err) => console.warn('Itinéraire indisponible :', err));
     }
   }
 
@@ -200,6 +254,8 @@ export class NosServicesRegionauxComponent implements AfterViewInit {
   //--------------------------------------------------------------------
 private drawRealItinerary() {
   if (!this.userLat || !this.userLng || !this.nearest) return;
+  // Choix manuel fait pendant le chargement du plugin : pas d'itinéraire (comme avant).
+  if (this.manualSelection) return;
 
   const Routing = getRouting();
   if (!Routing) {

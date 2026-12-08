@@ -31,15 +31,15 @@
             ],
 "styles": [
   "src/styles.css",
-  "node_modules/leaflet/dist/leaflet.css",
-  "node_modules/leaflet-routing-machine/dist/leaflet-routing-machine.css"
+  { "input": "node_modules/leaflet/dist/leaflet.css", "bundleName": "leaflet", "inject": false },
+  { "input": "node_modules/leaflet-routing-machine/dist/leaflet-routing-machine.css", "bundleName": "leaflet", "inject": false }
 ],
 "outputPath": {
   "base": "dist/pj2",
   "media": "media-assets"
 },
-"prerender": false
-
+"server": "src/main.server.ts",
+"outputMode": "static"
           },
           "configurations": {
             "production": {
@@ -50,8 +50,8 @@
               "budgets": [
   {
     "type": "initial",
-    "maximumWarning": "3mb",
-    "maximumError": "4mb"
+    "maximumWarning": "650kb",
+    "maximumError": "1mb"
   },
   {
     "type": "anyComponentStyle",
@@ -65,14 +65,12 @@
                   "replace": "src/environments/environment.ts",
                   "with": "src/environments/environment.prod.ts"
                 }
-              ],
-              "prerender": false
+              ]
             },
             "development": {
               "optimization": false,
               "extractLicenses": false,
-              "sourceMap": true,
-              "prerender": false
+              "sourceMap": true
             },
             "staging": {
               "optimization": true,
@@ -82,8 +80,8 @@
               "budgets": [
                 {
                   "type": "initial",
-                  "maximumWarning": "3mb",
-                  "maximumError": "4mb"
+                  "maximumWarning": "650kb",
+                  "maximumError": "1mb"
                 },
                 {
                   "type": "anyComponentStyle",
@@ -96,8 +94,7 @@
                   "replace": "src/environments/environment.ts",
                   "with": "src/environments/environment.staging.ts"
                 }
-              ],
-              "prerender": false
+              ]
             }
           },
           "defaultConfiguration": "production"

@@ -1,6 +1,6 @@
 
-<!-- ÉCRAN DE CHARGEMENT (animation affichée le temps que le site s'initialise) -->
-<app-loader *ngIf="isLoading()"></app-loader>
+<!-- ÉCRAN DE CHARGEMENT : désormais directement dans index.html (#app-splash),
+     visible dès la réception du HTML et retiré par app.ts à la 1re navigation. -->
 
 <!-- VOEUX NOUVEL AN -->
 
@@ -52,99 +52,125 @@
 <!-- ROUTER-OUTLET : affiche HeroComponent, MediaComponent, etc. -->
 <router-outlet></router-outlet>
 
+<!--
+  PERF : les modales ci-dessous sont en @defer → leur code (et celui de
+  @angular/forms, utilisé par la modale Don) n'est plus dans le bundle initial.
+  `prefetch on idle` télécharge les chunks en tâche de fond une fois la page
+  chargée : à l'ouverture, la modale s'affiche donc instantanément.
+  `when …` : le bloc est rendu dès la 1re ouverture, puis reste en place.
+-->
+
 <!-- Timeline A propos -->
-<div
-  *ngIf="showAbout()"
-  class="fixed inset-0 z-50 flex items-center justify-center bg-black/50 backdrop-blur-sm p-4"
-  (click)="showAbout.set(false)"
->
-  <div
-    class="relative w-full max-w-5xl bg-white rounded-2xl shadow-2xl overflow-hidden"
-    (click)="$event.stopPropagation()"
-  >
-    <button appModalClose (click)="showAbout.set(false)"></button>
-    <div class="p-6 overflow-y-auto max-h-[90vh]">
-      <app-about-timeline></app-about-timeline>
+@defer (when showAbout(); prefetch on idle) {
+  @if (showAbout()) {
+    <div
+      class="fixed inset-0 z-50 flex items-center justify-center bg-black/50 backdrop-blur-sm p-4"
+      (click)="showAbout.set(false)"
+    >
+      <div
+        class="relative w-full max-w-5xl bg-white rounded-2xl shadow-2xl overflow-hidden"
+        (click)="$event.stopPropagation()"
+      >
+        <button appModalClose (click)="showAbout.set(false)"></button>
+        <div class="p-6 overflow-y-auto max-h-[90vh]">
+          <app-about-timeline></app-about-timeline>
+        </div>
+      </div>
     </div>
-  </div>
-</div>
+  }
+}
 
 <!-- Modale Faire un don (le composant gère sa propre fenêtre et son bouton Fermer) -->
-<div
-  *ngIf="showDonation()"
-  class="fixed inset-0 z-50 flex items-center justify-center bg-black/50 backdrop-blur-sm p-4"
-  (click)="showDonation.set(false)"
->
-  <div
-    class="relative w-full max-w-7xl p-6 bg-white rounded-2xl shadow-2xl overflow-y-auto max-h-[90vh]"
-    (click)="$event.stopPropagation()"
-  >
-    <app-donation (close)="showDonation.set(false)"></app-donation>
-  </div>
-</div>
+@defer (when showDonation(); prefetch on idle) {
+  @if (showDonation()) {
+    <div
+      class="fixed inset-0 z-50 flex items-center justify-center bg-black/50 backdrop-blur-sm p-4"
+      (click)="showDonation.set(false)"
+    >
+      <div
+        class="relative w-full max-w-7xl p-6 bg-white rounded-2xl shadow-2xl overflow-y-auto max-h-[90vh]"
+        (click)="$event.stopPropagation()"
+      >
+        <app-donation (close)="showDonation.set(false)"></app-donation>
+      </div>
+    </div>
+  }
+}
 
 <!-- Modale Organigramme (section en rédaction) -->
-<div
-  *ngIf="showOrganigramme()"
-  class="fixed inset-0 z-50 flex items-center justify-center bg-black/50 backdrop-blur-sm p-4"
-  (click)="closeOrganigramme()"
->
-  <div
-    class="relative w-full max-w-[20rem] sm:max-w-md bg-white rounded-2xl shadow-2xl overflow-hidden"
-    (click)="$event.stopPropagation()"
-  >
-    <button appModalClose (click)="closeOrganigramme()"></button>
-    <app-organigramme (close)="closeOrganigramme()"></app-organigramme>
-  </div>
-</div>
+@defer (when showOrganigramme(); prefetch on idle) {
+  @if (showOrganigramme()) {
+    <div
+      class="fixed inset-0 z-50 flex items-center justify-center bg-black/50 backdrop-blur-sm p-4"
+      (click)="closeOrganigramme()"
+    >
+      <div
+        class="relative w-full max-w-[20rem] sm:max-w-md bg-white rounded-2xl shadow-2xl overflow-hidden"
+        (click)="$event.stopPropagation()"
+      >
+        <button appModalClose (click)="closeOrganigramme()"></button>
+        <app-organigramme (close)="closeOrganigramme()"></app-organigramme>
+      </div>
+    </div>
+  }
+}
 
 <!-- Modale Missions & Vision -->
-<div
-  *ngIf="showMissionsvision()"
-  class="fixed inset-0 z-50 flex items-center justify-center bg-black/50 backdrop-blur-sm p-4"
-  (click)="closeMissionsvision()"
->
-  <div
-    class="relative w-full max-w-5xl bg-white rounded-2xl shadow-2xl overflow-hidden"
-    (click)="$event.stopPropagation()"
-  >
-    <button appModalClose (click)="closeMissionsvision()"></button>
-    <!-- Pas de padding : la photo de couverture est bord à bord, le composant gère ses marges -->
-    <div class="overflow-y-auto max-h-[90vh]">
-      <app-missionsvision></app-missionsvision>
+@defer (when showMissionsvision(); prefetch on idle) {
+  @if (showMissionsvision()) {
+    <div
+      class="fixed inset-0 z-50 flex items-center justify-center bg-black/50 backdrop-blur-sm p-4"
+      (click)="closeMissionsvision()"
+    >
+      <div
+        class="relative w-full max-w-5xl bg-white rounded-2xl shadow-2xl overflow-hidden"
+        (click)="$event.stopPropagation()"
+      >
+        <button appModalClose (click)="closeMissionsvision()"></button>
+        <!-- Pas de padding : la photo de couverture est bord à bord, le composant gère ses marges -->
+        <div class="overflow-y-auto max-h-[90vh]">
+          <app-missionsvision></app-missionsvision>
+        </div>
+      </div>
     </div>
-  </div>
-</div>
+  }
+}
 
 <!-- Modale Appels d'offres (section en pause en prod : « bientôt disponible ») -->
-<div
-  *ngIf="showAppelsOffreInfo()"
-  class="fixed inset-0 z-50 flex items-center justify-center bg-black/50 backdrop-blur-sm p-4"
-  (click)="closeAppelsOffreInfo()"
->
-  <div
-    class="relative w-full max-w-[20rem] sm:max-w-md bg-white rounded-2xl shadow-2xl overflow-hidden"
-    (click)="$event.stopPropagation()"
-  >
-    <button appModalClose (click)="closeAppelsOffreInfo()"></button>
-    <app-en-redaction titre="Appels d'offres" (action)="closeAppelsOffreInfo()"></app-en-redaction>
-  </div>
-</div>
+@defer (when showAppelsOffreInfo(); prefetch on idle) {
+  @if (showAppelsOffreInfo()) {
+    <div
+      class="fixed inset-0 z-50 flex items-center justify-center bg-black/50 backdrop-blur-sm p-4"
+      (click)="closeAppelsOffreInfo()"
+    >
+      <div
+        class="relative w-full max-w-[20rem] sm:max-w-md bg-white rounded-2xl shadow-2xl overflow-hidden"
+        (click)="$event.stopPropagation()"
+      >
+        <button appModalClose (click)="closeAppelsOffreInfo()"></button>
+        <app-en-redaction titre="Appels d'offres" (action)="closeAppelsOffreInfo()"></app-en-redaction>
+      </div>
+    </div>
+  }
+}
 
 <!-- Modale générique « Page en rédaction » (sections Publications pas encore en prod) -->
-<div
-  *ngIf="showPageEnRedaction()"
-  class="fixed inset-0 z-50 flex items-center justify-center bg-black/50 backdrop-blur-sm p-4"
-  (click)="closePageEnRedaction()"
->
-  <div
-    class="relative w-full max-w-[20rem] sm:max-w-md bg-white rounded-2xl shadow-2xl overflow-hidden"
-    (click)="$event.stopPropagation()"
-  >
-    <button appModalClose (click)="closePageEnRedaction()"></button>
-    <app-en-redaction [titre]="pageEnRedactionTitre()" (action)="closePageEnRedaction()"></app-en-redaction>
-  </div>
-</div>
+@defer (when showPageEnRedaction(); prefetch on idle) {
+  @if (showPageEnRedaction()) {
+    <div
+      class="fixed inset-0 z-50 flex items-center justify-center bg-black/50 backdrop-blur-sm p-4"
+      (click)="closePageEnRedaction()"
+    >
+      <div
+        class="relative w-full max-w-[20rem] sm:max-w-md bg-white rounded-2xl shadow-2xl overflow-hidden"
+        (click)="$event.stopPropagation()"
+      >
+        <button appModalClose (click)="closePageEnRedaction()"></button>
+        <app-en-redaction [titre]="pageEnRedactionTitre()" (action)="closePageEnRedaction()"></app-en-redaction>
+      </div>
+    </div>
+  }
+}
 
 <!-- Composant accueil -->
 <!-- <app-accueilsunu *ngIf="router.url === '' || router.url === '/'"></app-accueilsunu> -->
@@ -156,13 +182,28 @@
   (openAppelsOffreInfo)="openAppelsOffreInfo()"
   (openPageEnRedaction)="openPageEnRedaction($event)">
 </app-footer>
-<app-consent-banner></app-consent-banner>
+<!-- PERF : éléments secondaires chargés une fois la page affichée (on idle),
+     hors du bundle initial. -->
+@defer (on idle) {
+  <app-consent-banner></app-consent-banner>
+}
 
-<!-- Palette de recherche globale (ouverte via la loupe de la navbar ou Ctrl+K) -->
-<app-search></app-search>
+<!-- Palette de recherche globale (ouverte via la loupe de la navbar ou Ctrl+K).
+     L'état ouvert/fermé vit dans SearchService : un clic sur la loupe avant la
+     fin du chargement ouvre quand même la palette dès qu'elle est prête. -->
+@defer (on idle) {
+  <app-search></app-search>
+}
 
-<!-- Assistant de discussion (chatbot local trilingue FR / Wolof / EN) — en pause en prod -->
-<app-chat *ngIf="chatbotEnabled"></app-chat>
+<!-- Assistant de discussion (chatbot local trilingue FR / Wolof / EN) — en pause en prod.
+     En @defer : son code (~40 Ko) n'est jamais téléchargé tant qu'il est désactivé. -->
+@if (chatbotEnabled) {
+  @defer (on idle) {
+    <app-chat></app-chat>
+  }
+}
 
 <!-- Bouton flottant « Revenir en haut » (visible seulement après défilement) -->
-<app-scroll-top></app-scroll-top>
+@defer (on idle) {
+  <app-scroll-top></app-scroll-top>
+}

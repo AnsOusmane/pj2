@@ -1,11 +1,11 @@
 # Architecture du projet — SenCSU (pj2)
 
 Vue d'ensemble des grandes lignes de l'architecture : une application web composée
-d'un **frontend Angular (SSR)** et d'une **API backend Express/PostgreSQL**.
+d'un **frontend Angular (pré-rendu statique)** et d'une **API backend Express/PostgreSQL**.
 
 ```
 pj2/
-├── src/            → Frontend Angular 20 (SSR)
+├── src/            → Frontend Angular 20 (pré-rendu statique + hydratation)
 ├── backend/        → API Express (Node, CommonJS)
 └── dist/           → Build de production (frontend)
 ```
@@ -14,8 +14,22 @@ pj2/
 
 ## 1. Frontend — Angular 20 (`src/`)
 
-- **Framework** : Angular 20 (standalone components) avec **SSR + hydration**
-  (`provideClientHydration(withEventReplay())` dans [app.config.ts](src/app/app.config.ts)).
+- **Framework** : Angular 20 (standalone components) avec **pré-rendu statique
+  (SSG) + hydratation** : `outputMode: "static"` dans [angular.json](angular.json),
+  routes dans [app.routes.server.ts](src/app/app.routes.server.ts),
+  `provideClientHydration()` dans [app.config.ts](src/app/app.config.ts).
+  - Au `ng build`, chaque route publique est rendue en HTML
+    (`dist/pj2/browser/<route>/index.html`) : la page s'affiche avant le JS.
+    `index.csr.html` = coquille vide pour les URL non pré-rendues.
+  - **Aucun appel API au build** ([skip-on-server.interceptor.ts](src/app/interceptors/skip-on-server.interceptor.ts)) :
+    les données (actualités, communiqués…) sont chargées par le navigateur.
+    Le contenu statique (textes, pages programmes) n'est mis à jour qu'au
+    prochain build/déploiement — comme avant.
+  - Code exécuté au pré-rendu : pas de `window`/`document`/`localStorage` hors
+    `isPlatformBrowser`, et les minuteurs récurrents (`setInterval`) doivent
+    tourner hors zone Angular (cf. [header.ts](src/app/header/header.ts)).
+  - Pas de `withEventReplay()` : cause un double traitement des clics (voir le
+    commentaire dans app.config.ts).
 - **Routing** : centralisé dans [app.routes.ts](src/app/app.routes.ts).
   - Routes publiques : pages institutionnelles/programmes (accueil, médias,
     communiqués, décrets, rapports, guides, services régionaux, programmes
@@ -44,8 +58,14 @@ pj2/
 - L'état utilisateur courant est exposé via `AuthService.currentUser$`.
 
 ### Déploiement
-- Frontend déployé sur **Vercel** (rewrite SPA `"/(.*)" → "/index.html"`,
-  voir [vercel.json](src/vercel.json) et `.vercel/`).
+- `sencsu.sn` est servi par **Apache** : déployer **tout** le contenu de
+  `dist/pj2/browser/` (sous-dossiers des pages, `index.csr.html` et
+  `.htaccess` compris). Les règles de [public/.htaccess](public/.htaccess)
+  servent `/media` → `media/index.html` sans redirection, et toute autre URL
+  → `index.csr.html`.
+- Ancienne config **Vercel** ([vercel.json](src/vercel.json), `.vercel/`) :
+  rewrite SPA vers `/index.html`, à adapter (`/index.csr.html`) si Vercel sert
+  encore ce front.
 
 ---
 
@@ -119,7 +139,7 @@ Chaque route suit le même patron (ex. [actualites.routes.js](backend/routes/act
 ## 3. Flux global
 
 ```
-Navigateur ──(SSR Angular)──> sencsu.sn (Vercel)
+Navigateur ──(HTML pré-rendu + JS Angular)──> sencsu.sn (Apache)
         │
         ▼  fetch /api/* (cookie JWT httpOnly + Bearer fallback)
 Express API (Render) ── helmet/cors/rate-limit/zod ──> PostgreSQL (Neon)

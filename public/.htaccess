@@ -1,18 +1,38 @@
+# PAGES PRÉ-RENDUES (angular.json : outputMode « static ») : chaque route a son
+# propre HTML déjà rempli, ex. /media -> media/index.html. index.csr.html est la
+# coquille vide d'Angular, pour les URL non pré-rendues (rendu navigateur).
 <IfModule mod_rewrite.c>
+  # Sans ceci, Apache (mod_dir) redirige /media vers /media/ (301 = un
+  # aller-retour réseau en plus) avant même d'appliquer la règle 3. Sans risque
+  # de listing de dossier : toute URL qui n'est pas un fichier est réécrite
+  # ci-dessous (d'où sa place DANS ce bloc mod_rewrite).
+  <IfModule mod_dir.c>
+    DirectorySlash Off
+  </IfModule>
+
   RewriteEngine On
   RewriteBase /
 
-  # Ne pas réécrire les fichiers/dossiers existants (assets, images, etc.)
-  RewriteCond %{REQUEST_FILENAME} !-f
-  RewriteCond %{REQUEST_FILENAME} !-d
+  # 1) Accueil -> page pré-rendue index.html
+  RewriteRule ^$ index.html [L]
 
-  # Toutes les autres routes -> index.html (routing Angular côté client)
-  RewriteRule . /index.html [L]
+  # 2) Fichier existant (JS, CSS, images, robots.txt…) -> servi tel quel
+  RewriteCond %{REQUEST_FILENAME} -f
+  RewriteRule ^ - [L]
+
+  # 3) Page pré-rendue : /media ou /media/ -> media/index.html, servie
+  #    directement (sans redirection 301 vers /media/)
+  RewriteCond %{REQUEST_FILENAME}/index.html -f
+  RewriteRule ^(.+?)/?$ $1/index.html [L]
+
+  # 4) Tout le reste (URL inconnue, /programme/<autre>…) -> coquille Angular,
+  #    rendue dans le navigateur (le routeur gère, ex. redirection vers l'accueil)
+  RewriteRule ^ index.csr.html [L]
 </IfModule>
 
 # Repli si mod_rewrite n'est pas disponible
 <IfModule !mod_rewrite.c>
-  FallbackResource /index.html
+  FallbackResource /index.csr.html
 </IfModule>
 
 # Compression Gzip
@@ -41,7 +61,12 @@
   <FilesMatch "\.(css|js|woff2|png|jpg|jpeg|webp|svg|ico)$">
     Header set Cache-Control "public, max-age=31536000, immutable"
   </FilesMatch>
-  <FilesMatch "index\.html$">
-    Header set Cache-Control "no-cache, no-store, must-revalidate"
+  # Pages HTML (index.html, <route>/index.html, index.csr.html) : toujours
+  # revalidées auprès du serveur (donc toujours la dernière version déployée),
+  # mais sans « no-store » : le navigateur peut recevoir un 304 léger au lieu de
+  # tout retélécharger, et garder la page dans son cache arrière/avant (bouton
+  # Retour instantané).
+  <FilesMatch "\.html$">
+    Header set Cache-Control "no-cache"
   </FilesMatch>
 </IfModule>

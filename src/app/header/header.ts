@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, ChangeDetectorRef, Component, EventEmitter, Output, AfterViewInit, Inject, PLATFORM_ID } from '@angular/core';
+import { ChangeDetectionStrategy, ChangeDetectorRef, Component, EventEmitter, Output, AfterViewInit, Inject, NgZone, PLATFORM_ID } from '@angular/core';
 import { CommonModule, isPlatformBrowser } from '@angular/common';
 import { Router } from '@angular/router';
 import { NavigationEnd } from '@angular/router';
@@ -66,7 +66,8 @@ export class HeaderComponent implements AfterViewInit {
     @Inject(PLATFORM_ID) private platformId: Object,
     private router: Router,
     private searchService: SearchService,
-    private cdr: ChangeDetectorRef
+    private cdr: ChangeDetectorRef,
+    private ngZone: NgZone
   ) {
     this.isBrowser = isPlatformBrowser(this.platformId);
     this.router.events.subscribe(event => {
@@ -107,10 +108,15 @@ export class HeaderComponent implements AfterViewInit {
     }, 200);
   }
 
+  // NB (pré-rendu + hydratation) : les intervalles tournent HORS de la zone
+  // Angular. Un setInterval dans la zone empêche l'application de devenir
+  // « stable » pour toujours ; or l'hydratation attend cette stabilité pour
+  // finaliser (nettoyage du HTML pré-rendu, rejeu des clics faits avant le
+  // chargement du JS). Chaque « tick » repasse dans la zone pour l'affichage.
   startBannerAuto() {
-    this.bannerInterval = setInterval(() => {
-      this.nextBanner();
-    }, 18000);
+    this.bannerInterval = this.ngZone.runOutsideAngular(() =>
+      setInterval(() => this.ngZone.run(() => this.nextBanner()), 18000)
+    );
   }
 
   // Partenaires
@@ -125,9 +131,9 @@ export class HeaderComponent implements AfterViewInit {
   }
 
   startPartnerAuto() {
-    this.partnerInterval = setInterval(() => {
-      this.nextPartner();
-    }, 2500);
+    this.partnerInterval = this.ngZone.runOutsideAngular(() =>
+      setInterval(() => this.ngZone.run(() => this.nextPartner()), 2500)
+    );
   }
 
   ngAfterViewInit() {

@@ -9,13 +9,21 @@
     </h1>
   </div>
 
-  <!-- Image -->
+  <!-- Image (LCP mobile : priorité haute, dimensions réservées → pas de saut de mise en page).
+       <picture> : sur desktop (section masquée), le navigateur prend un GIF 1×1 vide
+       au lieu de télécharger inutilement cette image de 163 Ko. -->
   <div class="relative w-[92%] left-3 mt-3">
-    <img
-      src="/assets/bgsm.webp"
-      alt="hero"
-      class="w-full object-contain bg-white rounded-2xl"
-    >
+    <picture class="block">
+      <source media="(min-width: 768px)" srcset="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7">
+      <img
+        src="/assets/bgsm.webp"
+        alt="hero"
+        width="1564"
+        height="1006"
+        fetchpriority="high"
+        class="w-full object-contain bg-white rounded-2xl"
+      >
+    </picture>
 
     <!-- Carte flottante (même design que le panneau desktop) -->
     <div class="absolute top-[188px] left-1 w-[56%] max-w-[210px] font-exo2">
@@ -588,7 +596,7 @@
         #videoPlayer
         class="w-full h-full object-cover rounded-[36px] lg:rounded-[45px] 4xl:rounded-[55px]"
         poster="assets/tuto.webp"
-        preload="metadata"
+        preload="none"
         playsinline
         [muted]="false"
         [controls]="true">
@@ -729,5 +737,12 @@
 </section>
   <!-- <app-actualites></app-actualites> -->
    <div class="mt-8">
-  <app-contact-form></app-contact-form>
+  <!-- PERF : formulaire en bas de page → chargé à l'approche du scroll (on viewport).
+       Sort @angular/forms du chargement initial de l'accueil ; le code est
+       pré-téléchargé en tâche de fond (prefetch on idle) pour un affichage immédiat. -->
+  @defer (on viewport; prefetch on idle) {
+    <app-contact-form></app-contact-form>
+  } @placeholder {
+    <div class="min-h-[36rem]"></div>
+  }
 </div>

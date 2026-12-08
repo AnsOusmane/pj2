@@ -1,7 +1,7 @@
-import { ChangeDetectionStrategy, ChangeDetectorRef, Component, signal, Inject, PLATFORM_ID, AfterViewInit } from '@angular/core';
+import { ChangeDetectionStrategy, ChangeDetectorRef, Component, signal, Inject, NgZone, PLATFORM_ID, AfterViewInit } from '@angular/core';
 import { CommonModule, isPlatformBrowser } from '@angular/common';
-import { RouterOutlet, Router, ActivatedRoute, NavigationEnd } from '@angular/router';
-import { filter, map, mergeMap } from 'rxjs/operators';
+import { RouterOutlet, Router, ActivatedRoute, NavigationEnd, NavigationCancel, NavigationError } from '@angular/router';
+import { filter, map, mergeMap, take } from 'rxjs/operators';
 
 // Composants
 import { HeaderComponent } from './header/header';
@@ -10,7 +10,6 @@ import { DonationComponent } from './donation/donation';
 import { OrganigrammeComponent } from './organigramme/organigramme';
 import { MissionsvisionComponent } from './missionsvision/missionsvision';
 import { Footer } from './footer/footer';
-import { LoaderComponent } from './core/loader/loader';
 import { ScrollTopComponent } from './core/scroll-top/scroll-top';
 import { SearchComponent } from './core/search/search';
 import { ChatComponent } from './core/chat/chat';
@@ -22,6 +21,14 @@ import { SeoService } from './services/seo.service';
 
 // Reprise si une route n'a pas de data.description (ex. pages admin, non indexées).
 const DEFAULT_DESCRIPTION = "Agence de la Couverture Sanitaire Universelle du Sénégal : programmes de santé, marchés publics, actualités et services aux citoyens.";
+
+/** Fait disparaître en fondu l'écran de chargement statique de index.html. */
+function hideSplash(): void {
+  const splash = document.getElementById('app-splash');
+  if (!splash) return;
+  splash.classList.add('is-hidden');
+  setTimeout(() => splash.remove(), 300);
+}
 
 @Component({
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -36,7 +43,6 @@ const DEFAULT_DESCRIPTION = "Agence de la Couverture Sanitaire Universelle du S�
     OrganigrammeComponent,
     MissionsvisionComponent,
     Footer,
-    LoaderComponent,
     ScrollTopComponent,
     SearchComponent,
     ChatComponent,
@@ -48,7 +54,6 @@ const DEFAULT_DESCRIPTION = "Agence de la Couverture Sanitaire Universelle du S�
 })
 export class App implements AfterViewInit {
 
-  isLoading = signal(true);
   showNewYearWish = signal(false);
 
   /** Widget chatbot : en pause en prod (voir environment.prod.ts). */
@@ -70,7 +75,8 @@ export class App implements AfterViewInit {
     public router: Router,
     private activatedRoute: ActivatedRoute,
     private seo: SeoService,
-    private cdr: ChangeDetectorRef
+    private cdr: ChangeDetectorRef,
+    private ngZone: NgZone
   ) {
     // Meta description par route (le <title>, lui, est géré nativement par
     // Angular Router via la propriété `title` de chaque Route).
@@ -89,6 +95,17 @@ export class App implements AfterViewInit {
         this.seo.setDescription(data['description'] || DEFAULT_DESCRIPTION);
         this.cdr.markForCheck();
       });
+
+    // ÉCRAN DE CHARGEMENT (#app-splash, dans index.html) : affiché dès la
+    // réception du HTML, retiré dès que la 1re page est prête — sans délai fixe.
+    if (isPlatformBrowser(this.platformId)) {
+      this.router.events
+        .pipe(
+          filter((e) => e instanceof NavigationEnd || e instanceof NavigationCancel || e instanceof NavigationError),
+          take(1)
+        )
+        .subscribe(() => requestAnimationFrame(hideSplash));
+    }
   }
 
   ngAfterViewInit() {
@@ -100,16 +117,15 @@ export class App implements AfterViewInit {
     if (!alreadyShown) {
       this.showNewYearWish.set(true);
 
-      setTimeout(() => {
-        this.showNewYearWish.set(false);
-        localStorage.setItem('newYear2026Shown', 'true');
-      }, 4500);
+      // Hors zone Angular : un minuteur de 4,5 s dans la zone retarde d'autant
+      // la fin de l'hydratation de la page pré-rendue (cf. header.ts).
+      this.ngZone.runOutsideAngular(() =>
+        setTimeout(() => this.ngZone.run(() => {
+          this.showNewYearWish.set(false);
+          localStorage.setItem('newYear2026Shown', 'true');
+        }), 4500)
+      );
     }
-
-    /* LOADER : on laisse l'animation visible le temps que le site s'initialise. */
-    setTimeout(() => {
-      this.isLoading.set(false);
-    }, 300);
   }
 
   // Masque l'en-tête (navbar fixe) sur la page maintenance

@@ -8,12 +8,63 @@
   <!-- Repli statique : SeoService (app.ts) le remplace dynamiquement selon la route -->
   <meta name="description" content="Agence de la Couverture Sanitaire Universelle du Sénégal : programmes de santé, marchés publics, actualités et services aux citoyens.">
   <link rel="icon" type="image/x-icon" href="assets/logo-sen-csu.png">
+
+  <!-- PERF : sur l'accueil, précharge l'image du hero (LCP) sans attendre le JS (seuil md = hero.html) -->
+  <script>
+    if (location.pathname === '/') {
+      var heroPreload = document.createElement('link');
+      heroPreload.rel = 'preload';
+      heroPreload.as = 'image';
+      heroPreload.setAttribute('fetchpriority', 'high');
+      heroPreload.href = matchMedia('(min-width: 768px)').matches ? '/assets/bg.webp' : '/assets/bgsm.webp';
+      document.head.appendChild(heroPreload);
+    }
+  </script>
+
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <!-- Polices réellement utilisées : Baloo 2 (titres), Exo 2 (corps), Play, Share Tech -->
-  <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@400;600;700;800&family=Exo+2:wght@300;400;600;700;800&family=Play:wght@400;700&family=Share+Tech&display=swap" rel="stylesheet">
+  <!-- Polices réellement utilisées : Baloo 2 800 (.csu-title), Exo 2 (défaut), Play, Share Tech -->
+  <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@800&family=Exo+2:wght@400;600;700;800&family=Play:wght@400;700&family=Share+Tech&display=swap" rel="stylesheet">
+
+  <!-- Écran de chargement (#app-splash) : seulement quand la page n'est PAS pré-rendue
+       (<app-root> vide, cf. index.csr.html) ; masqué d'office dès que <app-root> a du contenu.
+       Retiré par app.ts à la 1re navigation.
+       NB : garder le préfixe « splash- » pour éviter toute collision avec une classe Tailwind. -->
+  <style>
+    app-root:not(:empty) ~ #app-splash { display: none; }
+    #app-splash {
+      position: fixed; inset: 0; z-index: 9999;
+      display: flex; align-items: center; justify-content: center;
+      background: #fff;
+      transition: opacity .25s ease-out;
+    }
+    #app-splash.is-hidden { opacity: 0; pointer-events: none; }
+    #app-splash .splash-ring {
+      position: absolute; width: 120px; height: 120px;
+      border: 4px solid rgba(16, 185, 129, .15); border-top-color: #059669;
+      border-radius: 9999px; animation: splash-spin 1s linear infinite;
+    }
+    #app-splash img {
+      width: 96px; height: 96px; border-radius: 9999px; object-fit: cover;
+      box-shadow: 0 10px 15px -3px rgba(0,0,0,.1), 0 4px 6px -4px rgba(0,0,0,.1);
+      animation: splash-pulse 1.4s ease-in-out infinite;
+    }
+    @keyframes splash-spin { to { transform: rotate(360deg); } }
+    @keyframes splash-pulse {
+      0%, 100% { transform: scale(1); opacity: 1; }
+      50% { transform: scale(1.08); opacity: .85; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      #app-splash .splash-ring, #app-splash img { animation: none; }
+    }
+  </style>
 </head>
 <body>
   <app-root></app-root>
+  <!-- loading="lazy" : logo non téléchargé quand le splash est masqué (pages pré-rendues) -->
+  <div id="app-splash" aria-hidden="true">
+    <span class="splash-ring"></span>
+    <img src="assets/logosencsu.jpg" alt="" width="96" height="96" loading="lazy">
+  </div>
 </body>
 </html>

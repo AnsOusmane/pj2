@@ -6,21 +6,16 @@ module.exports = {
     "./src/index.html"
   ],
 
+  // PERF : pas de safelist par motifs (`w-*`, `h-*`, `bg-green-*`…) — elle
+  // générait ~290 Ko de CSS inutilisé (81 % du CSS global, bloquant le rendu).
+  // Tailwind détecte déjà toute classe écrite en entier dans les .html/.ts
+  // (y compris dans les chaînes HTML passées à [innerHTML]). Ne jamais
+  // construire un nom de classe par concaténation (`'bg-' + couleur`) : écrire
+  // la classe complète, sinon elle ne sera pas générée.
   safelist: [
     // Animations dynamiques (ajoutées via JS / Angular)
     'animate-fade-slide-up',
     'animate-fadeIn',
-
-    // Si tu ajoutes des classes dynamiques type `w-80`, `opacity-0`, etc.
-    {
-      pattern: /^(w|h|max-w|max-h|min-w|min-h)-/,
-    },
-    {
-      pattern: /^(opacity|scale|translate|rotate)-/,
-    },
-    {
-      pattern: /^(bg|text|border)-(red|green|blue|gray|slate|emerald|yellow)/,
-    }
   ],
 
   theme: {

@@ -1,8 +1,12 @@
 import { Routes } from '@angular/router';
 import { appelsOffreGuard } from './guards/appels-offre.guard';
+import { HeroComponent } from './hero/hero';
 
-// NB : tous les composants sont chargés en lazy (`loadComponent`) afin de les
+// NB : les composants sont chargés en lazy (`loadComponent`) afin de les
 // sortir du bundle initial. Chaque route ne télécharge son code qu'à la visite.
+// EXCEPTION : l'accueil (HeroComponent), page la plus visitée, est inclus dans
+// le bundle initial (~8 Ko compressés) : cela évite un aller-retour réseau
+// supplémentaire (main.js PUIS chunk du hero) avant de pouvoir l'afficher.
 //
 // L'administration (/admin) et la connexion (/login) ont été extraites dans
 // une application Angular séparée (admin-app/), déployée indépendamment —
@@ -14,7 +18,7 @@ export const routes: Routes = [
   // `title` : géré nativement par Angular Router (document.title).
   // `data.description` : lu par SeoService (app.ts) pour la meta description.
   {
-    path: '', loadComponent: () => import('./hero/hero').then(m => m.HeroComponent),
+    path: '', component: HeroComponent,
     title: 'Sen-CSU — Couverture Sanitaire Universelle du Sénégal',
     data: { description: "Agence de la Couverture Sanitaire Universelle du Sénégal : programmes de santé, marchés publics, actualités et services aux citoyens." }
   },
