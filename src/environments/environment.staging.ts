@@ -7,5 +7,7 @@ export const environment = {
   mediaBaseUrl: 'https://backend-staging-ruzw.onrender.com',
   turnstileSiteKey: '1x00000000000000000000AA',
   chatbotEnabled: false,
-  appelsOffreEnabled: true
+  appelsOffreEnabled: true,
+  // MODE MAINTENANCE : true → tout le site est redirigé vers /maintenance.
+  maintenanceMode: false
 };

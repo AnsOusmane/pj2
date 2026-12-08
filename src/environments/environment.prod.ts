@@ -10,5 +10,9 @@ export const environment = {
   chatbotEnabled: false,
   // Section « Appels d'offres » EN PAUSE en prod : clic → modale « bientôt
   // disponible » (pas la vraie page). Repasser à true pour la publier.
-  appelsOffreEnabled: false
+  appelsOffreEnabled: false,
+  // MODE MAINTENANCE GLOBAL : true → TOUT le site public est redirigé vers la
+  // page /maintenance (cf. maintenanceGuard). Désactivé : seuls les boutons qui
+  // pointent déjà vers /maintenance (Nous soutenir, S'inscrire…) y mènent.
+  maintenanceMode: false
 };

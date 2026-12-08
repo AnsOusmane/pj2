@@ -1,5 +1,6 @@
 import { Routes } from '@angular/router';
 import { appelsOffreGuard } from './guards/appels-offre.guard';
+import { maintenanceGuard } from './guards/maintenance.guard';
 import { HeroComponent } from './hero/hero';
 
 // NB : les composants sont chargés en lazy (`loadComponent`) afin de les
@@ -13,7 +14,7 @@ import { HeroComponent } from './hero/hero';
 // voir le plan de séparation admin. Ce front public ne sert plus que le
 // contenu public.
 
-export const routes: Routes = [
+const publicRoutes: Routes = [
   // ====================== ROUTES PUBLIQUES ======================
   // `title` : géré nativement par Angular Router (document.title).
   // `data.description` : lu par SeoService (app.ts) pour la meta description.
@@ -156,3 +157,15 @@ export const routes: Routes = [
 
   { path: '**', redirectTo: '', pathMatch: 'full' }
 ];
+
+// MODE MAINTENANCE : on ajoute maintenanceGuard à chaque route (sauf la page
+// /maintenance elle-même, pour éviter une boucle, et sauf les redirections, sur
+// lesquelles un garde ne s'exécute pas — la route '' cible porte déjà le garde).
+// Quand environment.maintenanceMode est actif, toute navigation est alors
+// redirigée vers /maintenance. Les gardes déjà présents (ex. appelsOffreGuard)
+// sont conservés.
+export const routes: Routes = publicRoutes.map((route) =>
+  route.path === 'maintenance' || route.redirectTo
+    ? route
+    : { ...route, canActivate: [maintenanceGuard, ...(route.canActivate ?? [])] }
+);

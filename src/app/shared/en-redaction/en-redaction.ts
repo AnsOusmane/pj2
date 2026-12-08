@@ -30,6 +30,9 @@ import { ChangeDetectionStrategy, Component, input, output } from '@angular/core
 
       <p class="text-sm sm:text-base text-gray-600 leading-relaxed max-w-sm">{{ message() }}</p>
 
+      <!-- Contenu complémentaire optionnel (ex. liens de l'app mobile sur /maintenance) -->
+      <ng-content />
+
       @if (actionLabel()) {
         <button type="button" (click)="action.emit()"
                 class="mt-6 sm:mt-7 px-5 py-2 sm:px-6 sm:py-2.5 text-sm sm:text-base rounded-full bg-green-600 text-white font-semibold

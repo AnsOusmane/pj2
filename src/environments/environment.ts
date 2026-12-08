@@ -18,5 +18,8 @@ export const environment = {
   chatbotEnabled: false,
   // Section « Appels d'offres » : accessible en local, masquée en prod
   // (affiche une modale « bientôt disponible » au lieu de la vraie page).
-  appelsOffreEnabled: false
+  appelsOffreEnabled: false,
+  // MODE MAINTENANCE : true → tout le site est redirigé vers /maintenance.
+  // En local on laisse false pour pouvoir travailler normalement.
+  maintenanceMode: false
 };
