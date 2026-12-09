@@ -6,16 +6,16 @@
 // build n'est PAS interrompu : la copie statique reste en place, simplement sans
 // les URL d'articles (ajoutées au prochain build réussi).
 //
-// Variables d'environnement (optionnelles) :
-//   SITEMAP_API_BASE  base de l'API (défaut : backend public de prod)
-//   SITEMAP_SITE_URL  origine du site   (défaut : https://sencsu.sn)
+// Base de l'API : 1er argument CLI, sinon SITEMAP_API_BASE, sinon le défaut
+// ci-dessous. build:staging passe l'URL de backend-staging (le backend public
+// réel qui sert sencsu.sn). Origine du site : SITEMAP_SITE_URL, défaut sencsu.sn.
 import { readFile, writeFile, access } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
 import { dirname, join } from 'node:path';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const SITE_URL = (process.env.SITEMAP_SITE_URL || 'https://sencsu.sn').replace(/\/+$/, '');
-const API_BASE = (process.env.SITEMAP_API_BASE || 'https://backend-jnjz.onrender.com/api').replace(/\/+$/, '');
+const API_BASE = (process.argv[2] || process.env.SITEMAP_API_BASE || 'https://backend-jnjz.onrender.com/api').replace(/\/+$/, '');
 
 const SOURCE = join(ROOT, 'public', 'sitemap.xml');
 const OUTPUT = join(ROOT, 'dist', 'pj2', 'browser', 'sitemap.xml');
