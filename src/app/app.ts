@@ -1,7 +1,7 @@
 import { ChangeDetectionStrategy, ChangeDetectorRef, Component, signal, Inject, NgZone, PLATFORM_ID, AfterViewInit } from '@angular/core';
 import { CommonModule, isPlatformBrowser } from '@angular/common';
 import { RouterOutlet, Router, ActivatedRoute, NavigationEnd, NavigationCancel, NavigationError } from '@angular/router';
-import { filter, map, mergeMap, take } from 'rxjs/operators';
+import { filter, map, take } from 'rxjs/operators';
 
 // Composants
 import { HeaderComponent } from './header/header';
@@ -19,7 +19,8 @@ import { EnRedactionComponent } from './shared/en-redaction/en-redaction';
 import { environment } from '../environments/environment';
 import { SeoService } from './services/seo.service';
 
-// Reprise si une route n'a pas de data.description (ex. pages admin, non indexées).
+// Reprises si une route n'a pas de title / data.description.
+const DEFAULT_TITLE = 'Sen-CSU — Couverture Sanitaire Universelle du Sénégal';
 const DEFAULT_DESCRIPTION = "Agence de la Couverture Sanitaire Universelle du Sénégal : programmes de santé, marchés publics, actualités et services aux citoyens.";
 
 /** Fait disparaître en fondu l'écran de chargement statique de index.html. */
@@ -78,21 +79,25 @@ export class App implements AfterViewInit {
     private cdr: ChangeDetectorRef,
     private ngZone: NgZone
   ) {
-    // Meta description par route (le <title>, lui, est géré nativement par
-    // Angular Router via la propriété `title` de chaque Route).
+    // Référencement par route : meta description, URL canonique, aperçu de
+    // partage, noindex (le <title>, lui, est géré nativement par Angular Router
+    // via la propriété `title` de chaque Route). Tourne aussi au pré-rendu.
     this.router.events
       .pipe(
-        filter((event) => event instanceof NavigationEnd),
-        map(() => {
-          let route = this.activatedRoute;
+        filter((event): event is NavigationEnd => event instanceof NavigationEnd),
+        map((event) => {
+          let route = this.activatedRoute.snapshot;
           while (route.firstChild) route = route.firstChild;
-          return route;
-        }),
-        filter((route) => route.outlet === 'primary'),
-        mergeMap((route) => route.data)
+          return { route, url: event.urlAfterRedirects };
+        })
       )
-      .subscribe((data) => {
-        this.seo.setDescription(data['description'] || DEFAULT_DESCRIPTION);
+      .subscribe(({ route, url }) => {
+        this.seo.update({
+          title: route.title ?? DEFAULT_TITLE,
+          description: route.data['description'] || DEFAULT_DESCRIPTION,
+          path: url,
+          noindex: !!route.data['noindex'],
+        });
         this.cdr.markForCheck();
       });
 

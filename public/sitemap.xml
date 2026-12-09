@@ -16,11 +16,10 @@
   <url><loc>https://sencsu.sn/dialyse</loc></url>
   <url><loc>https://sencsu.sn/cesarienne</loc></url>
   <url><loc>https://sencsu.sn/assurance-maladie</loc></url>
-  <url><loc>https://sencsu.sn/appels-offre</loc></url>
-  <url><loc>https://sencsu.sn/appels-offre/ppm</loc></url>
-  <url><loc>https://sencsu.sn/appels-offre/avis</loc></url>
-  <url><loc>https://sencsu.sn/appels-offre/attributions</loc></url>
-  <url><loc>https://sencsu.sn/appels-offre/fournisseurs</loc></url>
+  <!-- Appels d'offres : à remettre quand appelsOffreEnabled repassera à true en
+       prod (aujourd'hui ces pages redirigent vers /maintenance) :
+       /appels-offre, /appels-offre/ppm, /appels-offre/avis,
+       /appels-offre/attributions, /appels-offre/fournisseurs -->
   <url><loc>https://sencsu.sn/carriere</loc></url>
   <url><loc>https://sencsu.sn/cec</loc></url>
   <url><loc>https://sencsu.sn/pnbsf</loc></url>

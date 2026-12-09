@@ -1,11 +1,17 @@
 # PAGES PRÉ-RENDUES (angular.json : outputMode « static ») : chaque route a son
 # propre HTML déjà rempli, ex. /media -> media/index.html. index.csr.html est la
-# coquille vide d'Angular, pour les URL non pré-rendues (rendu navigateur).
+# coquille vide d'Angular, servie (avec le code 404) pour les URL inconnues.
+
+# URL inconnue : code HTTP 404 (Google ne l'indexe pas, au lieu d'un « soft 404 »),
+# avec la coquille Angular comme contenu → le routeur affiche la page
+# « Page introuvable » (route « ** », cf. src/app/not-found).
+ErrorDocument 404 /index.csr.html
+
 <IfModule mod_rewrite.c>
   # Sans ceci, Apache (mod_dir) redirige /media vers /media/ (301 = un
   # aller-retour réseau en plus) avant même d'appliquer la règle 3. Sans risque
-  # de listing de dossier : toute URL qui n'est pas un fichier est réécrite
-  # ci-dessous (d'où sa place DANS ce bloc mod_rewrite).
+  # de listing de dossier : toute URL qui n'est pas un fichier est traitée
+  # ci-dessous (règle 4 → 404), d'où sa place DANS ce bloc mod_rewrite.
   <IfModule mod_dir.c>
     DirectorySlash Off
   </IfModule>
@@ -25,15 +31,11 @@
   RewriteCond %{REQUEST_FILENAME}/index.html -f
   RewriteRule ^(.+?)/?$ $1/index.html [L]
 
-  # 4) Tout le reste (URL inconnue, /programme/<autre>…) -> coquille Angular,
-  #    rendue dans le navigateur (le routeur gère, ex. redirection vers l'accueil)
-  RewriteRule ^ index.csr.html [L]
+  # 4) Tout le reste (URL inconnue, dossier sans page…) -> 404, servi avec la
+  #    coquille Angular (ErrorDocument ci-dessus)
+  RewriteRule ^ - [R=404,L]
 </IfModule>
-
-# Repli si mod_rewrite n'est pas disponible
-<IfModule !mod_rewrite.c>
-  FallbackResource /index.csr.html
-</IfModule>
+# Sans mod_rewrite : un fichier absent donne naturellement un 404 → ErrorDocument.
 
 # Compression Gzip
 <IfModule mod_deflate.c>

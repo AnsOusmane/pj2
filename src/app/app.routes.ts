@@ -26,7 +26,9 @@ const publicRoutes: Routes = [
   {
     path: 'programme/:id', loadComponent: () => import('./programme/programme').then(m => m.ProgrammeComponent),
     title: 'Programme de santé — Sen-CSU',
-    data: { description: "Découvrez les programmes de santé de la Couverture Sanitaire Universelle (CSU) au Sénégal." }
+    // noindex : pages liées nulle part, au même titre pour les 4 programmes, qui
+    // doublonnent les pages dédiées (/dialyse, /cesarienne, /plan-sesame, /zero-cinq-ans).
+    data: { description: "Découvrez les programmes de santé de la Couverture Sanitaire Universelle (CSU) au Sénégal.", noindex: true }
   },
   {
     path: 'media', loadComponent: () => import('./media/media').then(m => m.MediaComponent),
@@ -138,7 +140,7 @@ const publicRoutes: Routes = [
     title: 'Carrières — Sen-CSU',
     data: { description: "Offres d'emploi et candidatures spontanées à l'Agence de la Couverture Sanitaire Universelle (Sen-CSU)." }
   },
-  { path: 'maintenance', loadComponent: () => import('./maintenance/maintenance').then(m => m.MaintenanceComponent), title: 'Section en préparation — Sen-CSU' },
+  { path: 'maintenance', loadComponent: () => import('./maintenance/maintenance').then(m => m.MaintenanceComponent), title: 'Section en préparation — Sen-CSU', data: { noindex: true } },
   {
     path: 'cec', loadComponent: () => import('./cec/cec').then(m => m.CecComponent),
     title: 'Carte Égalité des Chances — Sen-CSU',
@@ -155,7 +157,14 @@ const publicRoutes: Routes = [
     data: { description: "Formulaire de réclamation auprès de la Sen-CSU." }
   },
 
-  { path: '**', redirectTo: '', pathMatch: 'full' }
+  // URL inconnue : vraie page « introuvable » (et non plus une redirection vers
+  // l'accueil, que Google signale comme « soft 404 »). Côté serveur, Apache
+  // renvoie le code HTTP 404 (cf. ErrorDocument dans public/.htaccess).
+  {
+    path: '**', loadComponent: () => import('./not-found/not-found').then(m => m.NotFoundComponent),
+    title: 'Page introuvable — Sen-CSU',
+    data: { description: "Cette page n'existe pas ou a été déplacée.", noindex: true }
+  }
 ];
 
 // MODE MAINTENANCE : on ajoute maintenanceGuard à chaque route (sauf la page

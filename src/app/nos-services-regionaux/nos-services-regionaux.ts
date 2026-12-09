@@ -1,6 +1,10 @@
-import { ChangeDetectionStrategy, ChangeDetectorRef, Component, AfterViewInit, Inject, PLATFORM_ID } from '@angular/core';
-import { isPlatformBrowser } from '@angular/common';
+import { ChangeDetectionStrategy, ChangeDetectorRef, Component, AfterViewInit, OnDestroy, Inject, PLATFORM_ID } from '@angular/core';
+import { DOCUMENT, isPlatformBrowser } from '@angular/common';
+import { SITE_URL } from '../services/seo.service';
 import type * as Leaflet from 'leaflet';
+
+/** id de la balise <script type="application/ld+json"> des services régionaux. */
+const STRUCTURED_DATA_ID = 'ld-services-regionaux';
 
 /**
  * Leaflet est chargé dynamiquement, dans le navigateur uniquement : il accède à
@@ -72,7 +76,7 @@ interface ServiceRegional {
   templateUrl: './nos-services-regionaux.html',
   styleUrls: ['./nos-services-regionaux.css'],
 })
-export class NosServicesRegionauxComponent implements AfterViewInit {
+export class NosServicesRegionauxComponent implements AfterViewInit, OnDestroy {
 
   map!: Leaflet.Map;
   routingControl: any;
@@ -115,8 +119,55 @@ export class NosServicesRegionauxComponent implements AfterViewInit {
 
   constructor(
     private cdr: ChangeDetectorRef,
-    @Inject(PLATFORM_ID) private platformId: Object
-  ) {}
+    @Inject(PLATFORM_ID) private platformId: Object,
+    @Inject(DOCUMENT) private document: Document
+  ) {
+    this.addStructuredData();
+  }
+
+  ngOnDestroy(): void {
+    // Navigation vers une autre page : la fiche ne concerne que celle-ci.
+    this.document.getElementById(STRUCTURED_DATA_ID)?.remove();
+  }
+
+  /**
+   * RÉFÉRENCEMENT : fiche schema.org de chaque service régional (adresse,
+   * téléphone, email, horaires, position), lue par Google pour les recherches
+   * locales (« CSU Thiès »…). Ajoutée dès le pré-rendu, donc présente dans le
+   * HTML servi ; au chargement dans le navigateur, la balise existante est réutilisée.
+   */
+  private addStructuredData(): void {
+    const sansAccents = (s: string) => s.normalize('NFD').replace(/[̀-ͯ]/g, '').trim().toLowerCase();
+    const data = {
+      '@context': 'https://schema.org',
+      '@graph': this.services.map((sr) => ({
+        '@type': 'GovernmentOffice',
+        name: `Service régional Sen-CSU de ${sr.region}`,
+        parentOrganization: { '@id': `${SITE_URL}/#organisation` },
+        url: `${SITE_URL}/nos-services-regionaux`,
+        telephone: `+221 ${sr.telephone}`,
+        email: sr.email,
+        address: {
+          '@type': 'PostalAddress',
+          // Adresse précise seulement si elle dit plus que le nom de la région.
+          ...(sansAccents(sr.adresse) !== sansAccents(sr.region) ? { streetAddress: sr.adresse.trim() } : {}),
+          addressLocality: sr.region,
+          addressCountry: 'SN',
+        },
+        ...(sr.horaires === 'Lun–Ven : 08h–17h' ? { openingHours: 'Mo-Fr 08:00-17:00' } : {}),
+        geo: { '@type': 'GeoCoordinates', latitude: sr.lat, longitude: sr.lng },
+      })),
+    };
+
+    let script = this.document.getElementById(STRUCTURED_DATA_ID);
+    if (!script) {
+      script = this.document.createElement('script');
+      script.id = STRUCTURED_DATA_ID;
+      script.setAttribute('type', 'application/ld+json');
+      this.document.head.appendChild(script);
+    }
+    script.textContent = JSON.stringify(data);
+  }
 
   /** Résolue quand la carte est créée (Leaflet + son CSS chargés). */
   private mapReady: Promise<void> = Promise.resolve();

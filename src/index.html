@@ -7,7 +7,50 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <!-- Repli statique : SeoService (app.ts) le remplace dynamiquement selon la route -->
   <meta name="description" content="Agence de la Couverture Sanitaire Universelle du Sénégal : programmes de santé, marchés publics, actualités et services aux citoyens.">
-  <link rel="icon" type="image/x-icon" href="assets/logo-sen-csu.png">
+  <link rel="icon" type="image/png" href="/assets/logo-sen-csu.png">
+
+  <!-- APERÇU DE PARTAGE (WhatsApp, Facebook, LinkedIn, X) : balises communes à
+       tout le site. og:title, og:description, og:url et la balise canonical sont
+       ajoutés page par page par SeoService (app.ts), y compris au pré-rendu. -->
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Sen-CSU">
+  <meta property="og:locale" content="fr_FR">
+  <meta property="og:image" content="https://sencsu.sn/og-image.jpg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Agence Sénégalaise de la Couverture Sanitaire Universelle (Sen-CSU)">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:site" content="@sen_csu">
+
+  <!-- DONNÉES STRUCTURÉES (schema.org) : fiche de l'agence lue par Google
+       (nom, logo, coordonnées, réseaux sociaux). Les services régionaux ont leur
+       propre fiche sur /nos-services-regionaux. -->
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "GovernmentOrganization",
+    "@id": "https://sencsu.sn/#organisation",
+    "name": "Agence Sénégalaise de la Couverture Sanitaire Universelle",
+    "alternateName": "Sen-CSU",
+    "url": "https://sencsu.sn/",
+    "logo": "https://sencsu.sn/assets/logo.png",
+    "email": "contact@sencsu.sn",
+    "telephone": "+221 33 859 15 15",
+    "address": {
+      "@type": "PostalAddress",
+      "streetAddress": "Sicap Keur Gorgui, Lot 49",
+      "addressLocality": "Dakar",
+      "addressCountry": "SN"
+    },
+    "sameAs": [
+      "https://www.facebook.com/CouvertureSanitaireUniverselle",
+      "https://linkedin.com/company/sen-csu",
+      "https://www.instagram.com/sen_csu_",
+      "https://x.com/sen_csu",
+      "https://youtube.com/@sen_csu"
+    ]
+  }
+  </script>
 
   <!-- PERF : sur l'accueil, précharge l'image du hero (LCP) sans attendre le JS (seuil md = hero.html) -->
   <script>

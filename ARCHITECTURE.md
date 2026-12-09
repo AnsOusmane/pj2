@@ -30,6 +30,15 @@ pj2/
     tourner hors zone Angular (cf. [header.ts](src/app/header/header.ts)).
   - Pas de `withEventReplay()` : cause un double traitement des clics (voir le
     commentaire dans app.config.ts).
+- **Référencement** : [seo.service.ts](src/app/services/seo.service.ts),
+  appelé à chaque navigation (et au pré-rendu) depuis app.ts, pose la meta
+  description, l'URL canonique (`https://sencsu.sn/<route>`), les balises de
+  partage `og:*` et `noindex` à partir des `title`/`data` de chaque route
+  (`data.noindex: true` pour exclure une page). Balises communes, image de
+  partage (`public/og-image.jpg`) et fiche schema.org de l'agence :
+  [index.html](src/index.html) ; fiches des services régionaux : ajoutées par
+  la page `/nos-services-regionaux`. `public/sitemap.xml` est à tenir à jour
+  à la main (ajout/retrait de pages).
 - **Routing** : centralisé dans [app.routes.ts](src/app/app.routes.ts).
   - Routes publiques : pages institutionnelles/programmes (accueil, médias,
     communiqués, décrets, rapports, guides, services régionaux, programmes
@@ -61,8 +70,9 @@ pj2/
 - `sencsu.sn` est servi par **Apache** : déployer **tout** le contenu de
   `dist/pj2/browser/` (sous-dossiers des pages, `index.csr.html` et
   `.htaccess` compris). Les règles de [public/.htaccess](public/.htaccess)
-  servent `/media` → `media/index.html` sans redirection, et toute autre URL
-  → `index.csr.html`.
+  servent `/media` → `media/index.html` sans redirection ; toute autre URL
+  répond **404** avec `index.csr.html` comme contenu (`ErrorDocument`), qui
+  affiche la page « Page introuvable » (route `**`).
 - Ancienne config **Vercel** ([vercel.json](src/vercel.json), `.vercel/`) :
   rewrite SPA vers `/index.html`, à adapter (`/index.csr.html`) si Vercel sert
   encore ce front.

@@ -10,8 +10,8 @@ import { RenderMode, ServerRoute } from '@angular/ssr';
 export const serverRoutes: ServerRoute[] = [
   {
     // Route paramétrée : on liste les programmes à pré-rendre (cf. les
-    // *ngSwitchCase de programme.html). Un autre id passe par le rendu
-    // navigateur classique (index.csr.html, cf. public/.htaccess).
+    // *ngSwitchCase de programme.html). Un autre id n'a pas de page : code 404,
+    // servi avec la coquille index.csr.html (cf. public/.htaccess).
     path: 'programme/:id',
     renderMode: RenderMode.Prerender,
     getPrerenderParams: async () =>
