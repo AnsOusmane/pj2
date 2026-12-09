@@ -19,6 +19,10 @@ export const environment = {
   // Section « Appels d'offres » : accessible en local, masquée en prod
   // (affiche une modale « bientôt disponible » au lieu de la vraie page).
   appelsOffreEnabled: false,
+  // Section « Actualités » (pages /actualites + widget accueil + onglet /media) :
+  // visible en dev et en préprod, MASQUÉE en prod tant que la rubrique n'est pas
+  // lancée (cf. environment.prod.ts). Même logique que appelsOffreEnabled.
+  actualitesEnabled: true,
   // MODE MAINTENANCE : true → tout le site est redirigé vers /maintenance.
   // En local on laisse false pour pouvoir travailler normalement.
   maintenanceMode: false

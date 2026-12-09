@@ -58,9 +58,10 @@ async function main() {
 
   const base = await readFile(SOURCE, 'utf8');
 
-  // Bloc d'URL actualités : une URL par article (lastmod connu). La page liste
-  // /actualites est déjà dans public/sitemap.xml (statique).
-  const lines = [];
+  // Bloc d'URL actualités : la page liste /actualites + une URL par article
+  // (lastmod connu). La liste n'est plus dans public/sitemap.xml (rubrique en
+  // pause en prod) : on l'ajoute ici, donc uniquement aux builds avec actualités.
+  const lines = [`  <url><loc>${SITE_URL}/actualites</loc></url>`];
   for (const a of articles) {
     const lastmod = a.updated_at || a.published_at;
     const d = lastmod ? String(lastmod).slice(0, 10) : null;

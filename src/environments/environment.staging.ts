@@ -8,6 +8,8 @@ export const environment = {
   turnstileSiteKey: '1x00000000000000000000AA',
   chatbotEnabled: false,
   appelsOffreEnabled: true,
+  // Actualités visibles en préprod (rubrique en préparation, avant lancement prod).
+  actualitesEnabled: true,
   // MODE MAINTENANCE : true → tout le site est redirigé vers /maintenance.
   maintenanceMode: false
 };

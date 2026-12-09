@@ -2,9 +2,10 @@
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <url><loc>https://sencsu.sn/</loc><priority>1.0</priority></url>
   <url><loc>https://sencsu.sn/missionsvision</loc></url>
-  <!-- /actualites (liste) : statique ici ; les URL d'articles /actualites/<slug>
-       sont ajoutées au build par scripts/generate-sitemap.mjs. -->
-  <url><loc>https://sencsu.sn/actualites</loc></url>
+  <!-- Actualités : rubrique EN PAUSE en prod (actualitesEnabled = false). À son
+       lancement, remettre /actualites (liste) ici. Les URL d'articles
+       /actualites/<slug> sont ajoutées au build par scripts/generate-sitemap.mjs
+       (build:staging / préprod). -->
   <!-- Sections en rédaction (noindex dans app.routes.ts) : à remettre une par
        une à leur publication, en retirant aussi leur `noindex: true` :
        /media, /banque-images, /communiques-presse, /rapports-officiels,

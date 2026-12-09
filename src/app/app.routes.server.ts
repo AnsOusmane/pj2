@@ -50,12 +50,16 @@ export const serverRoutes: ServerRoute[] = [
     getPrerenderParams: async () =>
       ['0-5-ans', 'plan-sesame', 'cesarienne', 'dialyse'].map((id) => ({ id })),
   },
-  {
-    // Une page par actualité, pré-rendue avec son contenu (SEO + partage social).
-    path: 'actualites/:slug',
-    renderMode: RenderMode.Prerender,
-    getPrerenderParams: async () => (await fetchActualiteSlugs()).map((slug) => ({ slug })),
-  },
+  // Une page par actualité, pré-rendue avec son contenu (SEO + partage social).
+  // Seulement si la rubrique est active : en prod (actualitesEnabled = false) on
+  // ne pré-rend aucun article et on n'appelle pas le backend au build.
+  ...(environment.actualitesEnabled
+    ? [{
+        path: 'actualites/:slug',
+        renderMode: RenderMode.Prerender,
+        getPrerenderParams: async () => (await fetchActualiteSlugs()).map((slug) => ({ slug })),
+      } as ServerRoute]
+    : []),
   {
     path: '**',
     renderMode: RenderMode.Prerender

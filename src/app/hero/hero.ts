@@ -3,6 +3,7 @@ import { isPlatformBrowser, NgIf } from '@angular/common';
 import { ContactFormComponent } from "../contact-form/contact-form";
 import { LatestActualitesComponent } from "../actualites/latest-actualites";
 import { Router } from '@angular/router';
+import { environment } from '../../environments/environment';
 
 @Component({
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -15,6 +16,10 @@ import { Router } from '@angular/router';
 export class HeroComponent implements OnInit {
 
   accordionOpen = 0;
+
+  // Widget « dernières actualités » masqué en prod tant que la rubrique n'est
+  // pas lancée (cf. environment.actualitesEnabled).
+  readonly actualitesEnabled = environment.actualitesEnabled;
 
   // POPUP
   showPopup = false;

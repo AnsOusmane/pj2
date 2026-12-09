@@ -2,6 +2,7 @@ import { Routes } from '@angular/router';
 import { appelsOffreGuard } from './guards/appels-offre.guard';
 import { maintenanceGuard } from './guards/maintenance.guard';
 import { HeroComponent } from './hero/hero';
+import { environment } from '../environments/environment';
 
 // NB : les composants sont chargés en lazy (`loadComponent`) afin de les
 // sortir du bundle initial. Chaque route ne télécharge son code qu'à la visite.
@@ -13,6 +14,28 @@ import { HeroComponent } from './hero/hero';
 // une application Angular séparée (admin-app/), déployée indépendamment —
 // voir le plan de séparation admin. Ce front public ne sert plus que le
 // contenu public.
+
+// ACTUALITÉS : une page par article avec sa propre URL (indexable), pré-rendues
+// au build (cf. app.routes.server.ts). Rubrique derrière un drapeau, comme les
+// appels d'offres : incluse en dev et en préprod, ABSENTE en prod tant qu'elle
+// n'est pas lancée (environment.actualitesEnabled = false) → /actualites y tombe
+// alors sur la vraie 404.
+const actualitesRoutes: Routes = environment.actualitesEnabled
+  ? [
+      {
+        path: 'actualites', loadComponent: () => import('./actualites/actualites-list').then(m => m.ActualitesListComponent),
+        title: 'Actualités — Sen-CSU',
+        data: { description: "Toutes les actualités de l'Agence de la Couverture Sanitaire Universelle du Sénégal (Sen-CSU) : enrôlements, partenariats, événements et avancées de la CSU sur le terrain." }
+      },
+      {
+        path: 'actualites/:slug', loadComponent: () => import('./actualites/actualite-detail').then(m => m.ActualiteDetailComponent),
+        // title et description sont posés dynamiquement par le composant (titre de
+        // l'article, résumé, image, JSON-LD NewsArticle) ; valeurs de repli ici.
+        title: 'Actualité — Sen-CSU',
+        data: { description: "Actualité de l'Agence de la Couverture Sanitaire Universelle du Sénégal (Sen-CSU)." }
+      },
+    ]
+  : [];
 
 const publicRoutes: Routes = [
   // ====================== ROUTES PUBLIQUES ======================
@@ -39,22 +62,9 @@ const publicRoutes: Routes = [
     title: 'Actualités & Médias — Sen-CSU',
     data: { description: "Actualités, newsletters, vidéos et témoignages de l'Agence de la Couverture Sanitaire Universelle (Sen-CSU).", noindex: true } // en rédaction
   },
-  // ACTUALITÉS : une page par article avec sa propre URL (indexable). La liste
-  // et chaque article sont pré-rendus au build (cf. app.routes.server.ts) ; un
-  // article publié depuis le dernier build est servi en 200 par public/.htaccess
-  // (règle « actualites ») puis pré-rendu au build suivant.
-  {
-    path: 'actualites', loadComponent: () => import('./actualites/actualites-list').then(m => m.ActualitesListComponent),
-    title: 'Actualités — Sen-CSU',
-    data: { description: "Toutes les actualités de l'Agence de la Couverture Sanitaire Universelle du Sénégal (Sen-CSU) : enrôlements, partenariats, événements et avancées de la CSU sur le terrain." }
-  },
-  {
-    path: 'actualites/:slug', loadComponent: () => import('./actualites/actualite-detail').then(m => m.ActualiteDetailComponent),
-    // title et description sont posés dynamiquement par le composant (titre de
-    // l'article, résumé, image, JSON-LD NewsArticle) ; valeurs de repli ici.
-    title: 'Actualité — Sen-CSU',
-    data: { description: "Actualité de l'Agence de la Couverture Sanitaire Universelle du Sénégal (Sen-CSU)." }
-  },
+  // ACTUALITÉS : routes définies plus haut (actualitesRoutes) et incluses ici
+  // seulement si la rubrique est active (masquée en prod via le drapeau).
+  ...actualitesRoutes,
   {
     path: 'missionsvision', loadComponent: () => import('./missionsvision/missionsvision').then(m => m.MissionsvisionComponent),
     title: 'Missions & Vision — Sen-CSU',

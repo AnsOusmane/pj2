@@ -20,7 +20,10 @@ import { FacebookService, FacebookPost } from '../services/facebook.service';
 })
 export class MediaComponent implements OnInit {
 
-  activeTab = 'actualites';
+  // Onglet « Actualités » masqué en prod (cf. environment.actualitesEnabled) :
+  // on ouvre alors « Newsletters » par défaut.
+  readonly actualitesEnabled = environment.actualitesEnabled;
+  activeTab = environment.actualitesEnabled ? 'actualites' : 'newsletters';
 
   // URL de la page Facebook de l'agence (lien « Voir la page » + footer).
   readonly facebookPageUrl = 'https://www.facebook.com/CouvertureSanitaireUniverselle';
@@ -63,7 +66,7 @@ export class MediaComponent implements OnInit {
     this.loadNewsletters();
     this.loadVideos();
     this.loadTestimonials();
-    this.loadActualites();
+    if (environment.actualitesEnabled) this.loadActualites();
   }
 
   // =====================================================

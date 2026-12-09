@@ -29,12 +29,14 @@
 
       <nav class="flex flex-wrap justify-center gap-4 md:gap-8 py-4 font-medium">
 
+        @if (actualitesEnabled) {
         <button
           (click)="activeTab = 'actualites'"
           [class]="activeTab === 'actualites' ? 'tab-active' : 'tab-inactive'"
         >
           Actualités
         </button>
+        }
 
         <button
           (click)="activeTab = 'newsletters'"
@@ -71,7 +73,7 @@
     <!-- ===================================================== -->
     <!-- ACTUALITES -->
     <!-- ===================================================== -->
-    <div *ngIf="activeTab === 'actualites'" class="space-y-12 animate-fade-in">
+    <div *ngIf="actualitesEnabled && activeTab === 'actualites'" class="space-y-12 animate-fade-in">
 
       <div class="flex flex-col md:flex-row md:items-end justify-between gap-4">
         <h2 class="text-3xl font-bold">Actualités</h2>

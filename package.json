@@ -6,7 +6,7 @@
     "start": "node server.js",
     "dev:server": "nodemon server.js",
     "frontend": "ng serve",
-    "build": "ng build && node scripts/generate-sitemap.mjs",
+    "build": "ng build",
     "build:staging": "ng build --configuration staging && node scripts/generate-sitemap.mjs https://backend-staging-ruzw.onrender.com/api",
     "watch": "ng build --watch --configuration development",
     "test": "ng test",
