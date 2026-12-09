@@ -1,13 +1,13 @@
 import { ChangeDetectionStrategy, Component, Output, EventEmitter } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { Router } from '@angular/router';
+import { Router, RouterLink } from '@angular/router';
 import { environment } from '../../environments/environment';
 
 @Component({
   changeDetection: ChangeDetectionStrategy.OnPush,
   selector: 'app-footer',
   standalone: true,
-  imports: [CommonModule],
+  imports: [CommonModule, RouterLink],
   templateUrl: './footer.html',
   styleUrls: ['./footer.css'],
 })
@@ -31,7 +31,8 @@ export class Footer {
 
   constructor(private router: Router) {}
 
-  // Navigation simple (utilisée par les boutons du footer)
+  // Les liens vers de vraies pages sont des <a routerLink> dans le template
+  // (suivis par Google). navigateTo ne sert plus qu'au lien « Sunu CSU ».
   navigateTo(path: string) {
     this.router.navigate([path]);
   }
@@ -57,7 +58,6 @@ export class Footer {
   goToPlanSesame() { this.router.navigate(['/plan-sesame']); }
   goToCesarienne() { this.router.navigate(['/cesarienne']); }
   goToContact() { this.router.navigate(['/contact']); }
-  goToSr() { this.router.navigate(['/nos-services-regionaux']); }
   goToMaintenance() {
     this.router.navigate(['/maintenance']);
   }

@@ -1,0 +1,33 @@
+<section *ngIf="cards().length > 0" class="max-w-6xl mx-auto px-4 py-12 sm:py-16">
+  <div class="flex items-end justify-between gap-4 mb-8">
+    <div>
+      <h2 class="text-2xl sm:text-3xl font-bold text-gray-900">Dernières actualités</h2>
+      <p class="mt-1 text-gray-600">Les nouvelles récentes de la Sen-CSU.</p>
+    </div>
+    <a routerLink="/actualites" class="shrink-0 text-sm font-semibold text-green-600 hover:underline whitespace-nowrap">
+      Tout voir &rarr;
+    </a>
+  </div>
+
+  <div class="grid grid-cols-1 sm:grid-cols-3 gap-6">
+    <a *ngFor="let c of cards()" [routerLink]="['/actualites', c.slug]"
+       class="group flex flex-col rounded-2xl overflow-hidden border border-gray-100 bg-white shadow-sm hover:shadow-xl transition-all duration-300">
+      <div class="relative h-44 bg-gray-100 overflow-hidden">
+        <img [src]="c.cover" [alt]="c.title" loading="lazy"
+             class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+             (error)="onImageError($event)" />
+        <span *ngIf="c.hasVideo"
+              class="absolute bottom-3 left-3 bg-green-600 text-white text-[11px] font-bold px-2.5 py-1 rounded-xl shadow">
+          Vidéo
+        </span>
+      </div>
+      <div class="flex flex-col flex-1 p-5">
+        <span class="text-xs font-medium text-green-600 mb-2">{{ c.publishedAt | date:'dd MMMM yyyy' }}</span>
+        <h3 class="text-base font-bold leading-snug mb-2 text-gray-900 group-hover:text-green-700 transition-colors line-clamp-2">
+          {{ c.title }}
+        </h3>
+        <p class="text-gray-600 text-sm leading-relaxed line-clamp-2">{{ c.content }}</p>
+      </div>
+    </a>
+  </div>
+</section>

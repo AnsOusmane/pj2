@@ -22,9 +22,18 @@ pj2/
     (`dist/pj2/browser/<route>/index.html`) : la page s'affiche avant le JS.
     `index.csr.html` = coquille vide pour les URL non pré-rendues.
   - **Aucun appel API au build** ([skip-on-server.interceptor.ts](src/app/interceptors/skip-on-server.interceptor.ts)) :
-    les données (actualités, communiqués…) sont chargées par le navigateur.
+    les données (communiqués, vidéos…) sont chargées par le navigateur.
     Le contenu statique (textes, pages programmes) n'est mis à jour qu'au
     prochain build/déploiement — comme avant.
+    - **Exception : les actualités.** Les GET vers `/actualites` passent au
+      pré-rendu, pour que chaque page `/actualites/:slug` soit figée en HTML
+      avec son contenu (titre, résumé, image, JSON-LD) — indispensable au
+      référencement et aux aperçus de partage WhatsApp/Facebook, qui n'exécutent
+      pas le JS. Les slugs à pré-rendre sont listés par `getPrerenderParams`
+      ([app.routes.server.ts](src/app/app.routes.server.ts)), qui interroge
+      l'API ; en cas d'échec le build réussit sans page article (servies alors
+      en 200 par `.htaccess`, cf. ci-dessous). Chaque publication doit donc
+      déclencher une reconstruction + un redéploiement.
   - Code exécuté au pré-rendu : pas de `window`/`document`/`localStorage` hors
     `isPlatformBrowser`, et les minuteurs récurrents (`setInterval`) doivent
     tourner hors zone Angular (cf. [header.ts](src/app/header/header.ts)).
@@ -37,8 +46,18 @@ pj2/
   (`data.noindex: true` pour exclure une page). Balises communes, image de
   partage (`public/og-image.jpg`) et fiche schema.org de l'agence :
   [index.html](src/index.html) ; fiches des services régionaux : ajoutées par
-  la page `/nos-services-regionaux`. `public/sitemap.xml` est à tenir à jour
-  à la main (ajout/retrait de pages).
+  la page `/nos-services-regionaux` ; fiche `NewsArticle` par actualité : posée
+  par la page `/actualites/:slug`. `public/sitemap.xml` liste les pages statiques
+  à la main (ajout/retrait de pages) ; les URL d'articles `/actualites/<slug>`
+  y sont ajoutées **au build** par [scripts/generate-sitemap.mjs](scripts/generate-sitemap.mjs)
+  (lancé après `ng build`, cf. package.json), qui écrit le sitemap final dans
+  `dist/pj2/browser/`. Les sections « en rédaction » (Espace média, Publications)
+  sont en `noindex` et hors sitemap jusqu'à leur publication (cf. commentaire
+  dans app.routes.ts). Les actualités ont, elles, leur page publique dédiée
+  (`/actualites` et `/actualites/:slug`, indexables) ; `/media` reste `noindex`. Un lien vers une vraie page s'écrit
+  `<a routerLink="/…">` (Google suit les liens, pas les
+  `<button (click)="router.navigate…">`) ; les boutons restent pour les
+  actions (modales, page maintenance, section derrière un drapeau).
 - **Routing** : centralisé dans [app.routes.ts](src/app/app.routes.ts).
   - Routes publiques : pages institutionnelles/programmes (accueil, médias,
     communiqués, décrets, rapports, guides, services régionaux, programmes
@@ -70,9 +89,11 @@ pj2/
 - `sencsu.sn` est servi par **Apache** : déployer **tout** le contenu de
   `dist/pj2/browser/` (sous-dossiers des pages, `index.csr.html` et
   `.htaccess` compris). Les règles de [public/.htaccess](public/.htaccess)
-  servent `/media` → `media/index.html` sans redirection ; toute autre URL
-  répond **404** avec `index.csr.html` comme contenu (`ErrorDocument`), qui
-  affiche la page « Page introuvable » (route `**`).
+  servent `/media` → `media/index.html` sans redirection ; une actualité pas
+  encore pré-rendue (publiée depuis le dernier build) `/actualites/<slug>` est
+  servie en **200** avec `index.csr.html` (règle « 3bis », le temps du prochain
+  build) ; toute autre URL répond **404** avec `index.csr.html` comme contenu
+  (`ErrorDocument`), qui affiche la page « Page introuvable » (route `**`).
 - Ancienne config **Vercel** ([vercel.json](src/vercel.json), `.vercel/`) :
   rewrite SPA vers `/index.html`, à adapter (`/index.csr.html`) si Vercel sert
   encore ce front.

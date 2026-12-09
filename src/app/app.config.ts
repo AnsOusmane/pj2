@@ -1,6 +1,6 @@
 import { ApplicationConfig } from '@angular/core';
 import { provideRouter, withInMemoryScrolling } from '@angular/router';
-import { provideHttpClient, withInterceptors } from '@angular/common/http';
+import { provideHttpClient, withFetch, withInterceptors } from '@angular/common/http';
 import { provideClientHydration } from '@angular/platform-browser';
 
 import { routes } from './app.routes';
@@ -21,7 +21,11 @@ export const appConfig: ApplicationConfig = {
     //  - SkipOnServer : aucune requête pendant le pré-rendu (cf. son fichier) ;
     //  - Retry : retry au réveil à froid de Render.
     // (JWT/session : gérés par admin-app, qui héberge désormais /admin et /login.)
+    // withFetch() : requis pour que les appels HTTP tournent correctement au
+    // pré-rendu Node (pages /actualites/:slug remplies au build), et recommandé
+    // en SSR de façon générale.
     provideHttpClient(
+      withFetch(),
       withInterceptors([SkipOnServerInterceptor, RetryInterceptor])
     ),
 

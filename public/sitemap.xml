@@ -1,14 +1,14 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <url><loc>https://sencsu.sn/</loc><priority>1.0</priority></url>
-  <url><loc>https://sencsu.sn/media</loc></url>
   <url><loc>https://sencsu.sn/missionsvision</loc></url>
-  <url><loc>https://sencsu.sn/banque-images</loc></url>
-  <url><loc>https://sencsu.sn/communiques-presse</loc></url>
-  <url><loc>https://sencsu.sn/rapports-officiels</loc></url>
-  <url><loc>https://sencsu.sn/guide</loc></url>
-  <url><loc>https://sencsu.sn/decrets</loc></url>
-  <url><loc>https://sencsu.sn/manuel-d-audit</loc></url>
+  <!-- /actualites (liste) : statique ici ; les URL d'articles /actualites/<slug>
+       sont ajoutées au build par scripts/generate-sitemap.mjs. -->
+  <url><loc>https://sencsu.sn/actualites</loc></url>
+  <!-- Sections en rédaction (noindex dans app.routes.ts) : à remettre une par
+       une à leur publication, en retirant aussi leur `noindex: true` :
+       /media, /banque-images, /communiques-presse, /rapports-officiels,
+       /guide, /decrets, /manuel-d-audit -->
   <url><loc>https://sencsu.sn/contact</loc></url>
   <url><loc>https://sencsu.sn/nos-services-regionaux</loc></url>
   <url><loc>https://sencsu.sn/zero-cinq-ans</loc></url>

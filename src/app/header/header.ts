@@ -1,6 +1,6 @@
 import { ChangeDetectionStrategy, ChangeDetectorRef, Component, EventEmitter, Output, AfterViewInit, Inject, NgZone, PLATFORM_ID } from '@angular/core';
 import { CommonModule, isPlatformBrowser } from '@angular/common';
-import { Router } from '@angular/router';
+import { Router, RouterLink } from '@angular/router';
 import { NavigationEnd } from '@angular/router';
 import { SearchService } from '../core/search/search.service';
 import { environment } from '../../environments/environment';
@@ -9,7 +9,7 @@ import { environment } from '../../environments/environment';
   changeDetection: ChangeDetectionStrategy.OnPush,
   selector: 'app-header',
   standalone: true,
-  imports: [CommonModule],
+  imports: [CommonModule, RouterLink],
   templateUrl: './header.html',
   styleUrls: ['./header.css']
 })
@@ -205,7 +205,10 @@ export class HeaderComponent implements AfterViewInit {
   }
 
   // ────────────────────────────────────────────────
-  //  Navigation (inchangée)
+  //  Navigation
+  //  Les liens vers de vraies pages sont des <a routerLink> dans le template
+  //  (suivis par Google, ouvrables dans un nouvel onglet). Ne restent ici que
+  //  les actions : modales, page maintenance, section à drapeau.
   // ────────────────────────────────────────────────
 
   onAboutClick() { this.openAboutTimeline.emit(); }
@@ -220,12 +223,6 @@ export class HeaderComponent implements AfterViewInit {
   goToGuide() { this.router.navigate(['/guide']); }
   goToDecret() { this.router.navigate(['/decrets']); }
   goToManuel() { this.router.navigate(['/manuel-d-audit']); }
-  goToContact() { this.router.navigate(['/contact']); }
-  goToSr() { this.router.navigate(['/nos-services-regionaux']); }
-  goToZero5ans() { this.router.navigate(['/zero-cinq-ans']); }
-  goToPlanSesame() { this.router.navigate(['/plan-sesame']); }
-  goToDialyse() { this.router.navigate(['/dialyse']); }
-  goToCesarienne() { this.router.navigate(['/cesarienne']); }
   goToAssuranceMaladie() { this.router.navigate(['/assurance-maladie']); }
   // Section « Appels d'offres » temporairement en cours d'édition → redirige vers la page maintenance
   goToAppelsOffre() { this.router.navigate(['/maintenance']); }
@@ -242,24 +239,8 @@ export class HeaderComponent implements AfterViewInit {
       this.openAppelsOffreInfo.emit();
     }
   }
-  goToCarriere() { this.router.navigate(['/carriere']); }
   goToAdmin() { this.router.navigate(['/admin']); }
   goToActualites() { this.router.navigate(['pages/actualites']); }
-  goToCEC() { this.router.navigate(['/cec']); }
-  goToPNBSF() { this.router.navigate(['/pnbsf']); }
-  goToReclamation() { this.router.navigate(['/reclamation-form']); }
-
-  goToCSU() {
-    this.router.navigate(['/assurance-maladie'], { queryParams: { type: 'poste' } });
-  }
-
-  goToCSUEleve() {
-    this.router.navigate(['/assurance-maladie'], { queryParams: { type: 'eleve' } });
-  }
-
-  goToCSUDaara() {
-    this.router.navigate(['/assurance-maladie'], { queryParams: { type: 'daara' } });
-  }
 
   goToMaintenance() {
     this.router.navigate(['/maintenance']);

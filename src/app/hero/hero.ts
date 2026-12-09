@@ -1,13 +1,14 @@
 import { ChangeDetectionStrategy, ChangeDetectorRef, Component, Inject, PLATFORM_ID, OnInit, ViewChild, ElementRef } from '@angular/core';
 import { isPlatformBrowser, NgIf } from '@angular/common';
 import { ContactFormComponent } from "../contact-form/contact-form";
+import { LatestActualitesComponent } from "../actualites/latest-actualites";
 import { Router } from '@angular/router';
 
 @Component({
   changeDetection: ChangeDetectionStrategy.OnPush,
   selector: 'app-hero',
   standalone: true,
-  imports: [NgIf, ContactFormComponent],
+  imports: [NgIf, ContactFormComponent, LatestActualitesComponent],
   templateUrl: './hero.html',
   styleUrls: ['./hero.css'],
 })

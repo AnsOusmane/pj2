@@ -158,9 +158,9 @@
           <div *ngIf="!isLoadingActualites && !actualitesError && actualites.length > 0" class="space-y-4">
 
             <!-- À LA UNE : actualité la plus récente -->
-            <div
-              class="group rounded-2xl overflow-hidden border border-gray-100 shadow-sm hover:shadow-xl transition-all duration-500 cursor-pointer"
-              (click)="openActualite(actualites[0])"
+            <a
+              [routerLink]="['/actualites', actualites[0].slug]"
+              class="group block rounded-2xl overflow-hidden border border-gray-100 shadow-sm hover:shadow-xl transition-all duration-500"
             >
               <div class="relative h-48 bg-gray-100 overflow-hidden">
                 <img loading="lazy"
@@ -196,13 +196,13 @@
                   {{ actualites[0].content }}
                 </p>
               </div>
-            </div>
+            </a>
 
             <!-- Liste des autres actualités -->
-            <div
+            <a
               *ngFor="let a of actualites | slice:1"
-              class="group flex gap-4 rounded-2xl border border-gray-100 bg-white p-3 shadow-sm hover:shadow-md transition-shadow cursor-pointer"
-              (click)="openActualite(a)"
+              [routerLink]="['/actualites', a.slug]"
+              class="group flex gap-4 rounded-2xl border border-gray-100 bg-white p-3 shadow-sm hover:shadow-md transition-shadow"
             >
               <div class="relative shrink-0 w-24 h-24 rounded-xl overflow-hidden bg-gray-100">
                 <img loading="lazy"
@@ -233,7 +233,7 @@
                   {{ a.content }}
                 </p>
               </div>
-            </div>
+            </a>
 
           </div>
         </div>

@@ -1,5 +1,6 @@
 import { ChangeDetectionStrategy, ChangeDetectorRef, Component, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
+import { RouterLink } from '@angular/router';
 import { DomSanitizer, SafeResourceUrl } from '@angular/platform-browser';
 import { environment } from '../../environments/environment';
 
@@ -13,7 +14,7 @@ import { FacebookService, FacebookPost } from '../services/facebook.service';
   changeDetection: ChangeDetectionStrategy.OnPush,
   selector: 'app-media',
   standalone: true,
-  imports: [CommonModule],
+  imports: [CommonModule, RouterLink],
   templateUrl: './media.html',
   styleUrls: ['./media.css']
 })

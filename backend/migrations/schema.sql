@@ -211,6 +211,9 @@ CREATE INDEX IF NOT EXISTS idx_security_events_type       ON security_events (ev
 CREATE TABLE IF NOT EXISTS actualites (
   id           SERIAL PRIMARY KEY,
   title        VARCHAR(255) NOT NULL,
+  -- Fin d'URL unique de la page article (/actualites/<slug>), générée à partir
+  -- du titre et JAMAIS modifiée ensuite (les liens déjà partagés restent valides).
+  slug         TEXT UNIQUE,
   content      TEXT NOT NULL,
   image_url    TEXT,
   video_url    TEXT,
@@ -219,8 +222,11 @@ CREATE TABLE IF NOT EXISTS actualites (
   -- image_url/video_url/video restent la couverture + 1ère vidéo pour compat ascendante.
   media        JSONB NOT NULL DEFAULT '[]',
   link         TEXT,
+  -- Visibilité sur le site public (masquer sans supprimer), comme offres_emploi.
+  is_active    BOOLEAN NOT NULL DEFAULT true,
   published_at TIMESTAMPTZ,
-  created_at   TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP
+  created_at   TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP,
+  updated_at   TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP
 );
 
 CREATE TABLE IF NOT EXISTS communiques (

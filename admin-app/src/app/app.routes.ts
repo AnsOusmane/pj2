@@ -45,6 +45,7 @@ export const routes: Routes = [
       { path: 'videos-form', loadComponent: () => import('./admin/videos-form/videos-form').then(m => m.VideosFormComponent) },
       { path: 'testimonials-form', loadComponent: () => import('./admin/testimonials-form/testimonials-form').then(m => m.TestimonialsFormComponent) },
       { path: 'actualites-form', loadComponent: () => import('./admin/actualites-form/actualites-form').then(m => m.ActualitesFormComponent) },
+      { path: 'actualites-gestion', loadComponent: () => import('./admin/actualites-gestion/actualites-gestion').then(m => m.ActualitesGestionComponent) },
 
       { path: 'chat-analytics', loadComponent: () => import('./admin/chat-analytics/chat-analytics').then(m => m.ChatAnalyticsComponent), canActivate: [AdminGuard] },
       { path: 'security-events', loadComponent: () => import('./admin/security-events/security-events').then(m => m.SecurityEventsComponent), canActivate: [AdminGuard] },

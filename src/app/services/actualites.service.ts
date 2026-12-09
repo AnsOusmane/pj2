@@ -12,6 +12,7 @@ export interface ActualiteMediaItem {
 export interface Actualite {
   id?: number;
   title: string;
+  slug?: string;
   content?: string;
   image_url?: string;
   video_url?: string;
@@ -19,6 +20,7 @@ export interface Actualite {
   media?: ActualiteMediaItem[];
   link?: string;
   published_at?: string;
+  updated_at?: string;
 }
 
 @Injectable({
@@ -30,9 +32,14 @@ export class ActualitesService {
 
   constructor(private http: HttpClient) {}
 
-  // GET
+  // GET : liste publique (actualités visibles)
   getAllActualites(): Observable<Actualite[]> {
     return this.http.get<Actualite[]>(this.apiUrl);
+  }
+
+  // GET : une actualité par son slug (page /actualites/:slug)
+  getActualiteBySlug(slug: string): Observable<Actualite> {
+    return this.http.get<Actualite>(`${this.apiUrl}/${encodeURIComponent(slug)}`);
   }
 
   // POST JSON (sans image upload)

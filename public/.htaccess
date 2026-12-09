@@ -31,6 +31,13 @@ ErrorDocument 404 /index.csr.html
   RewriteCond %{REQUEST_FILENAME}/index.html -f
   RewriteRule ^(.+?)/?$ $1/index.html [L]
 
+  # 3bis) Actualité pas encore pré-rendue (publiée depuis le dernier build) :
+  #       servir la coquille Angular en 200 (et non 404) le temps du prochain
+  #       build. L'article s'affiche et est indexable ; un slug réellement
+  #       inconnu se met lui-même en noindex (cf. ActualiteDetailComponent).
+  #       Les articles DÉJÀ pré-rendus sont servis par la règle 3 ci-dessus.
+  RewriteRule ^actualites/.+$ index.csr.html [L]
+
   # 4) Tout le reste (URL inconnue, dossier sans page…) -> 404, servi avec la
   #    coquille Angular (ErrorDocument ci-dessus)
   RewriteRule ^ - [R=404,L]

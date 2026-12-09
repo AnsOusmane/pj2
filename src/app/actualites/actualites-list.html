@@ -1,0 +1,65 @@
+<section class="max-w-6xl mx-auto px-4 py-10 sm:py-14">
+
+  <header class="mb-8 sm:mb-12">
+    <h1 class="text-3xl sm:text-4xl font-bold text-gray-900">Actualités</h1>
+    <p class="mt-2 text-gray-600">
+      Les dernières nouvelles de l'Agence de la Couverture Sanitaire Universelle du Sénégal.
+    </p>
+  </header>
+
+  <!-- Chargement -->
+  <div *ngIf="loading()" class="text-center py-16 text-gray-500">
+    Chargement des actualités…
+  </div>
+
+  <!-- Erreur -->
+  <div *ngIf="!loading() && error()" class="text-center py-16 text-red-600">
+    {{ error() }}
+  </div>
+
+  <!-- Aucune actualité -->
+  <div *ngIf="!loading() && !error() && cards().length === 0" class="text-center py-16 text-gray-500">
+    Aucune actualité publiée pour le moment.
+  </div>
+
+  <!-- Grille -->
+  <div *ngIf="!loading() && !error() && cards().length > 0"
+       class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+    <a *ngFor="let c of visibleCards"
+       [routerLink]="['/actualites', c.slug]"
+       class="group flex flex-col rounded-2xl overflow-hidden border border-gray-100 bg-white shadow-sm hover:shadow-xl transition-all duration-300">
+      <div class="relative h-48 bg-gray-100 overflow-hidden">
+        <img [src]="c.cover" [alt]="c.title" loading="lazy"
+             class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+             (error)="onImageError($event)" />
+        <span *ngIf="c.mediaCount > 0"
+              class="absolute top-3 right-3 bg-black/60 text-white text-[11px] font-bold px-2.5 py-1 rounded-xl shadow">
+          +{{ c.mediaCount }}
+        </span>
+        <span *ngIf="c.hasVideo"
+              class="absolute bottom-3 left-3 bg-green-600 text-white text-[11px] font-bold px-2.5 py-1 rounded-xl shadow">
+          Vidéo
+        </span>
+      </div>
+      <div class="flex flex-col flex-1 p-5">
+        <span class="text-xs font-medium text-green-600 mb-2">{{ c.publishedAt | date:'dd MMMM yyyy' }}</span>
+        <h2 class="text-lg font-bold leading-snug mb-2 text-gray-900 group-hover:text-green-700 transition-colors line-clamp-2">
+          {{ c.title }}
+        </h2>
+        <p class="text-gray-600 text-sm leading-relaxed line-clamp-3">{{ c.content }}</p>
+        <span class="mt-4 inline-flex items-center gap-1 text-sm font-semibold text-green-600">
+          Lire la suite &rarr;
+        </span>
+      </div>
+    </a>
+  </div>
+
+  <!-- Charger plus -->
+  <div *ngIf="hasMore" class="mt-10 text-center">
+    <button (click)="showMore()"
+            class="inline-flex items-center gap-2 bg-green-600 hover:bg-green-700 text-white font-semibold px-6 py-3 rounded-xl transition-colors">
+      Charger plus d'actualités
+    </button>
+  </div>
+
+</section>
