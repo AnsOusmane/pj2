@@ -19,6 +19,15 @@ ErrorDocument 404 /index.csr.html
   RewriteEngine On
   RewriteBase /
 
+  # 0) Forcer HTTPS + domaine canonique sans www (SEO : redirection HTTPS).
+  #    Le garde X-Forwarded-Proto évite toute boucle de redirection si
+  #    l'hébergeur termine le SSL en amont (proxy/CDN) et transmet déjà la
+  #    requête en https. Cible fixe https://sencsu.sn (évite les backreferences).
+  RewriteCond %{HTTP:X-Forwarded-Proto} !https
+  RewriteCond %{HTTP_HOST} ^www\. [NC,OR]
+  RewriteCond %{HTTPS} off
+  RewriteRule ^ https://sencsu.sn%{REQUEST_URI} [R=301,L]
+
   # 1) Accueil -> page pré-rendue index.html
   RewriteRule ^$ index.html [L]
 

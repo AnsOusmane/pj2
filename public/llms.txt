@@ -1,0 +1,22 @@
+# Sen-CSU : Agence de la Couverture Sanitaire Universelle du Sénégal
+
+> Agence publique sénégalaise chargée de la couverture sanitaire universelle (CSU). Elle coordonne les programmes de gratuité des soins, l'assurance maladie et l'accès aux soins pour tous les citoyens du Sénégal.
+
+Sen-CSU (anciennement Agence de la Couverture Maladie Universelle) met en oeuvre la politique nationale de protection sociale en santé. Contact : contact@sencsu.sn, +221 33 859 15 15, Sicap Keur Gorgui Lot 49, Dakar, Sénégal.
+
+## Programmes de gratuité des soins
+- [Gratuité de la dialyse](https://sencsu.sn/dialyse) : prise en charge gratuite de tout patient atteint d'insuffisance rénale chronique, sur prescription d'un néphrologue.
+- [Césarienne gratuite](https://sencsu.sn/cesarienne) : gratuité de l'acte, du bilan, des médicaments et du séjour pour toute femme enceinte au Sénégal.
+- [Plan Sésame](https://sencsu.sn/plan-sesame) : prise en charge des soins pour les personnes âgées de 60 ans et plus.
+- [Gratuité 0 à 5 ans](https://sencsu.sn/zero-cinq-ans) : soins gratuits pour les enfants de moins de 5 ans.
+
+## Assurance maladie et dispositifs
+- [Assurance maladie](https://sencsu.sn/assurance-maladie) : couverture maladie universelle et mutuelles de santé.
+- [Carte d'Égalité des Chances (CEC)](https://sencsu.sn/cec) : couverture maladie financée par l'État, enrôlement automatique à la CSU et soins gratuits dans les postes et centres de santé.
+- [PNBSF](https://sencsu.sn/pnbsf) : Programme National de Bourses de Sécurité Familiale, couverture maladie gratuite des ménages vulnérables financée par l'État.
+
+## Services et contact
+- [Nos services régionaux](https://sencsu.sn/nos-services-regionaux) : annuaire des agences et services régionaux de la Sen-CSU.
+- [Carrière](https://sencsu.sn/carriere) : offres d'emploi et candidatures spontanées.
+- [Contact](https://sencsu.sn/contact) : formulaire de contact de l'agence.
+- [Réclamation](https://sencsu.sn/reclamation-form) : déposer une réclamation.
