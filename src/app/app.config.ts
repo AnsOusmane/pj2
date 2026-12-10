@@ -1,11 +1,29 @@
 import { ApplicationConfig } from '@angular/core';
-import { provideRouter, withInMemoryScrolling } from '@angular/router';
+import { provideRouter, withInMemoryScrolling, withNavigationErrorHandler } from '@angular/router';
 import { provideHttpClient, withFetch, withInterceptors } from '@angular/common/http';
 import { provideClientHydration } from '@angular/platform-browser';
 
 import { routes } from './app.routes';
 import { RetryInterceptor } from './interceptors/retry.interceptor';
 import { SkipOnServerInterceptor } from './interceptors/skip-on-server.interceptor';
+
+/**
+ * Vrai si l'erreur est un échec de chargement de « chunk » lazy. Cela arrive
+ * quand un onglet resté ouvert garde l'ancien index.html : après un nouveau
+ * déploiement, les fichiers chunk-XXXX.js ont changé de nom, donc l'ancien
+ * n'existe plus (404 → coquille HTML servie à la place). L'import du composant
+ * échoue et la page « ne vient pas ».
+ */
+function isChunkLoadError(err: unknown): boolean {
+  const name = err instanceof Error ? err.name : '';
+  const msg = (err instanceof Error ? err.message : String(err ?? '')) || '';
+  return (
+    name === 'ChunkLoadError' ||
+    /Loading chunk [\w-]+ failed/i.test(msg) ||
+    /(Failed to fetch|error loading|Importing a module script failed).*dynamically imported module/i.test(msg) ||
+    /Failed to fetch dynamically imported module/i.test(msg)
+  );
+}
 
 export const appConfig: ApplicationConfig = {
   providers: [
@@ -14,6 +32,27 @@ export const appConfig: ApplicationConfig = {
       routes,
       withInMemoryScrolling({
         scrollPositionRestoration: 'top'
+      }),
+      // Échec de chargement d'un chunk lazy (déploiement pendant que l'onglet
+      // était ouvert) : on recharge la page sur l'URL visée pour récupérer le
+      // nouvel index.html et les nouveaux noms de chunks. Une seule tentative
+      // par URL (fenêtre de 20 s) pour éviter toute boucle de rechargement.
+      withNavigationErrorHandler((event) => {
+        if (typeof window === 'undefined' || !isChunkLoadError(event.error)) {
+          return;
+        }
+        const url = event.url || window.location.pathname;
+        try {
+          const key = 'chunk-reload:' + url;
+          const last = Number(sessionStorage.getItem(key) || 0);
+          if (Date.now() - last < 20000) {
+            return;
+          }
+          sessionStorage.setItem(key, String(Date.now()));
+        } catch {
+          // sessionStorage indisponible (mode privé strict) : on recharge quand même.
+        }
+        window.location.assign(url);
       })
     ),
 
